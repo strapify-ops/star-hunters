@@ -550,7 +550,9 @@ body { background:var(--ink); }
 @keyframes aurora { from{transform:translate3d(-4%,-2%,0) rotate(0deg)} to{transform:translate3d(5%,3%,0) rotate(8deg)} }
 .spark { opacity:.45; }
 
-#topbar { padding-bottom:8px; gap:8px; }
+#topbar { padding-bottom:8px; gap:8px; padding-right:calc(env(safe-area-inset-right) + 96px); max-width:600px; }
+.memRows { display:flex; align-items:center; gap:10px; justify-content:center; margin:0 0 10px; font-weight:900; }
+.memRows button { width:40px; height:40px; border-radius:12px; border:none; font-size:22px; font-weight:900; background:#fff; color:#6d28d9; }
 #topbar .title { font-size:14px; letter-spacing:.8px; white-space:nowrap; text-shadow:0 0 18px rgba(255,120,220,.8); }
 .tbtn { width:40px; height:40px; padding:0; border-radius:50%; font-size:18px; background:var(--glass2); border:1px solid var(--line);
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); transition:transform .12s; }
@@ -982,6 +984,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
   <div class="screen" id="scr-memory">
     <h2>🃏 Memory Match</h2>
     <p class="sub">Turn over two cards. Can you find the two that match?</p>
+    <div class="memRows">Rows <button onclick="memStepRows(-1)">−</button><span id="memRowsN">3</span><button onclick="memStepRows(1)">+</button></div>
     <div id="memGrid"></div>
     <div class="fb" id="feedbackM"></div>
     <button class="bigbtn green" id="memAgain" style="display:none" onclick="memDeal()">▶ Play again</button>
@@ -1015,7 +1018,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.2', APP_DATE='21 Nov 2026';
+const APP_VERSION='3.3', APP_DATE='4 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -4372,9 +4375,9 @@ function gateGame(start){
   start();
 }
 function stepGate(d){
-  const opts=[0,3,5,10,15,20]; let i=opts.indexOf(S.gate.per); if(i<0) i=2;
-  i=Math.max(0, Math.min(opts.length-1, i+d)); S.gate.per=opts[i]; save(); renderGateSetting(); renderGate();
+  S.gate.per=Math.max(1, Math.min(30, (S.gate.per||5)+d)); save(); renderGateSetting(); renderGate();
 }
+function resetGameTime(){ S.readCredit=0; save(); sPop(); renderGateSetting(); renderGate(); }
 function toggleGate(){
   if(S.gate.per>0){ S.gate.last=S.gate.per; S.gate.per=0; } else S.gate.per=S.gate.last||5;
   save(); sPop(); renderGateSetting(); renderGate();
@@ -4384,7 +4387,7 @@ function renderGateSetting(){
   const on=S.gate.per>0;
   el.innerHTML=`<button class="gateSwitch ${on?'':'off'}" onclick="toggleGate()">🎮 Game time: ${on?'ON — games after learning':'OFF — all games always open'}</button>
     ${on?'':'<!--'}<b>🎮 Game time after every</b><div class="goal"><button onclick="stepGate(-1)">−</button><span>${S.gate.per?S.gate.per+' activities':'off'}</span><button onclick="stepGate(1)">+</button></div>
-    <small>Home shows the word and number activities; after this many are done the fun games appear for one game. Done so far: ${Math.min(S.readCredit,S.gate.per)}.</small>${on?'':'-->'}
+    <small>Home shows the word and number activities; after this many are done the fun games appear for one game. Done so far: ${Math.min(S.readCredit,S.gate.per)}.</small> <button class="pmBtn" onclick="resetGameTime()">🔄 Reset game time (back to 0)</button>${on?'':'-->'}
     <button class="pmBtn ${S.parentMode?'on':''}" onclick="setParentMode(${!S.parentMode})">👨‍👩‍👧 Parent mode: ${S.parentMode?'ON — all games open':'off'}</button>`;
 }
 const MIC_OPTS={audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1}};
@@ -5190,13 +5193,15 @@ let mem=null;
 function startMemory(){ go('memory'); memDeal(); say('Find the two cards that match!'); }
 function memDeal(){
   if(mem) mem.T.forEach(clearTimeout);
-  const pairs=(S.memWins||0)>=2 ? 6 : 4;   // 8 cards to begin with, 12 after two wins
+  const rows=S.memRows||3; $('memRowsN').textContent=rows;   // 4 cards per row; default 3 rows (one more than the old 2)
+  const pairs=rows*2;
   const ws=pickN(SG_WORDS.filter(x=>x.w.length<=5), pairs).map(x=>x.w);
   mem={cards:shuffle([...ws, ...ws]), open:[], lock:false, left:pairs, pairs, T:[]};
   $('feedbackM').textContent=''; $('memAgain').style.display='none';
   $('memGrid').innerHTML=mem.cards.map((w,i)=>`<button class="memCard" onclick="memTap(${i})"><span class="bk">${STAR_SVG}</span><span class="ft">${wordPicHTML(w)}${w.toLowerCase()}</span></button>`).join('');
   ws.forEach(w=>repoBuf('w', w));
 }
+function memStepRows(d){ S.memRows=Math.max(2, Math.min(6, (S.memRows||3)+d)); save(); sPop(); memDeal(); }
 function memTap(i){
   const m=mem; if(!m || m.lock) return;
   const el=$('memGrid').children[i]; if(el.classList.contains('up') || el.classList.contains('done')) return;
