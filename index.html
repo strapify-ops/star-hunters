@@ -4786,7 +4786,7 @@ function jumpInit(){
   cvs.width=w*dpr; cvs.height=h*dpr; cvs.style.height=h+'px';
   const ctx=cvs.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   jumpState={ ctx, w, h, ground:h-34, px:56, py:h-34, vy:0, r:false, jumping:false, dbl:false,
-    obs:[], t:0, spawn:0, speed:3.4, passed:0, over:false, dead:false, clouds:[{x:80,y:40},{x:260,y:66},{x:420,y:30}] };
+    obs:[], t:0, spawn:150, speed:3.4, passed:0, over:false, dead:false, clouds:[{x:80,y:40},{x:260,y:66},{x:420,y:30}] };
   $('jumpOverlay').className='hidden';
   $('jumpHint').textContent='Tap the screen to JUMP! Tap twice for a double jump!';
   cancelAnimationFrame(jumpRAF);
