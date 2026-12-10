@@ -4052,6 +4052,12 @@ function pickWordLetter(btn,l){
         const np=nextPattern(); wordNextPat=np;
         $('wordNext').textContent = np ? 'Next: Level '+levelOf(np).n+' · '+PATTERNS[np].label+' ▶' : 'Next word ▶';
       }
+      // safety net: the Next button must appear even if a swipe/tap cancels the demo timers below
+      const doneW=wordCur;
+      setTimeout(()=>{ if(wordDone && wordCur===doneW && $('wordNext').style.display!=='block'){
+        $('wordNext').style.display='block';
+        if(S.wordGoal && wordCount>=S.wordGoal){ wordNextPat=null; $('wordNext').textContent='🎉 All done! Play again ▶'; }
+      } }, 6500);
       wordDemoT.push(setTimeout(()=>{ say("Let's sound it out!"); }, 1100));
       wordDemoT.push(setTimeout(()=>{
         const end=playUnitsThenWord($('wordSlots'), wordUnitsCur, wordCur.w);
