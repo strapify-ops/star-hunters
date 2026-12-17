@@ -1098,7 +1098,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.12', APP_DATE='17 Dec 2026';
+const APP_VERSION='3.13', APP_DATE='17 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -1750,6 +1750,16 @@ const WEAR_RATIO = {"hat_backcap":1.188,"hat_cowboy":1.951,"hat_dinocap":1.277,"
 const BOY_HAT = new Set(['dino','b_shark','b_lion','b_train']);   // Darcy's costumes that come with a hat or hood
 const ownHat=c=>OWN_HAT.has(c.outfit) || (c.boy && BOY_HAT.has(c.outfit));
 const NO_SHOES = new Set(['mermaid']), OWN_HAT = new Set(['witch','chef','fire','pilot','artist','cowgirl','pirate','detective','kitty','beedress','elf','santa']);
+// outfits with legs apart: the drawn-on shoes are hidden below SHOE_CUT_K x face width, so new shoes don't sit on top of old ones
+const SHOE_CUT=new Set(["0_aodai", "0_artist", "0_astronaut", "0_ballet", "0_barbie", "0_batik", "0_beach", "0_beedress", "0_bunnyone", "0_candy", "0_cheer", "0_chef", "0_cowgirl", "0_detective", "0_dino", "0_dirndl", "0_doctor", "0_elf", "0_fairy", "0_fiesta", "0_fire", "0_galaxy", "0_garden", "0_hawaii", "0_hearts", "0_hero", "0_hoodie", "0_idol", "0_karate", "0_kebaya", "0_kitty", "0_knight", "0_ladybug", "0_mermaid", "0_pd_apple", "0_pd_bayou", "0_pd_blossom", "0_pd_dawn", "0_pd_desert", "0_pd_dragon", "0_pd_highland", "0_pd_island", "0_pd_sea", "0_pd_sunflower", "0_peacock", "0_pilot", "0_pirate", "0_pjs", "0_pumpkin", "0_qipao", "0_rain", "0_rainbow", "0_rockstar", "0_sailor", "0_santa", "0_scientist", "0_ski", "0_soccer", "0_spring", "0_strawberry", "0_stripes", "0_sunset", "0_tangsuit", "0_tennis", "0_unicorn", "0_winter", "0_witch", "1_artist", "1_astronaut", "1_ballet", "1_barbie", "1_batik", "1_beach", "1_beedress", "1_bunnyone", "1_candy", "1_cheer", "1_chef", "1_cowgirl", "1_detective", "1_dino", "1_dirndl", "1_disco", "1_doctor", "1_elf", "1_fairy", "1_fire", "1_garden", "1_hawaii", "1_hearts", "1_hero", "1_hoodie", "1_idol", "1_karate", "1_kebaya", "1_kitty", "1_knight", "1_ladybug", "1_mermaid", "1_pd_apple", "1_pd_desert", "1_pd_dragon", "1_pd_highland", "1_pd_island", "1_pd_sea", "1_pd_sunflower", "1_peacock", "1_pilot", "1_pirate", "1_pumpkin", "1_qipao", "1_rain", "1_rainbow", "1_rockstar", "1_sailor", "1_santa", "1_scientist", "1_ski", "1_soccer", "1_spring", "1_strawberry", "1_stripes", "1_tangsuit", "1_tennis", "1_unicorn", "1_winter", "1_witch", "2_artist", "2_astronaut", "2_ballet", "2_barbie", "2_batik", "2_beach", "2_beedress", "2_bunnyone", "2_candy", "2_cheer", "2_chef", "2_cowgirl", "2_detective", "2_dino", "2_dirndl", "2_disco", "2_doctor", "2_elf", "2_fairy", "2_fiesta", "2_fire", "2_garden", "2_hawaii", "2_hearts", "2_hero", "2_hoodie", "2_idol", "2_karate", "2_kebaya", "2_kitty", "2_knight", "2_ladybug", "2_mermaid", "2_pd_apple", "2_pd_avalor", "2_pd_blossom", "2_pd_dawn", "2_pd_desert", "2_pd_dragon", "2_pd_glass", "2_pd_island", "2_pd_sea", "2_pd_sunflower", "2_pilot", "2_pirate", "2_pjs", "2_pumpkin", "2_qipao", "2_rain", "2_rainbow", "2_rockstar", "2_sailor", "2_santa", "2_scientist", "2_ski", "2_soccer", "2_spring", "2_strawberry", "2_stripes", "2_tangsuit", "2_tennis", "2_unicorn", "2_winter", "2_witch", "3_artist", "3_astronaut", "3_ballet", "3_barbie", "3_batik", "3_beach", "3_beedress", "3_bunnyone", "3_candy", "3_cheer", "3_chef", "3_cowgirl", "3_detective", "3_dirndl", "3_doctor", "3_elf", "3_fairy", "3_fiesta", "3_fire", "3_garden", "3_gown", "3_hanbok", "3_hawaii", "3_hearts", "3_hero", "3_hoodie", "3_idol", "3_karate", "3_kebaya", "3_kimono", "3_kitty", "3_knight", "3_ladybug", "3_pd_apple", "3_pd_bayou", "3_pd_blossom", "3_pd_dawn", "3_pd_desert", "3_pd_dragon", "3_pd_glass", "3_pd_highland", "3_pd_island", "3_pd_sea", "3_pd_sunflower", "3_pilot", "3_pirate", "3_princess", "3_pumpkin", "3_qipao", "3_rain", "3_rainbow", "3_rockstar", "3_sailor", "3_santa", "3_scientist", "3_ski", "3_soccer", "3_spring", "3_strawberry", "3_stripes", "3_tangsuit", "3_tennis", "3_unicorn", "3_winter", "3_witch", "4_aodai", "4_artist", "4_astronaut", "4_ballet", "4_barbie", "4_batik", "4_beach", "4_beedress", "4_bunnyone", "4_candy", "4_cheer", "4_chef", "4_cowgirl", "4_detective", "4_dino", "4_dirndl", "4_disco", "4_doctor", "4_elf", "4_fairy", "4_fire", "4_garden", "4_hanbok", "4_hawaii", "4_hearts", "4_hero", "4_hoodie", "4_idol", "4_karate", "4_kebaya", "4_kitty", "4_knight", "4_ladybug", "4_pd_apple", "4_pd_bayou", "4_pd_desert", "4_pd_dragon", "4_pd_highland", "4_pd_island", "4_pd_sea", "4_pd_sunflower", "4_pilot", "4_pirate", "4_pjs", "4_pumpkin", "4_qipao", "4_rain", "4_rainbow", "4_rockstar", "4_sailor", "4_santa", "4_scientist", "4_ski", "4_soccer", "4_spring", "4_strawberry", "4_stripes", "4_tangsuit", "4_tennis", "4_unicorn", "4_winter", "4_witch", "5_aodai", "5_artist", "5_astronaut", "5_ballet", "5_barbie", "5_batik", "5_beach", "5_beedress", "5_bunnyone", "5_candy", "5_cheer", "5_chef", "5_cowgirl", "5_detective", "5_dino", "5_dirndl", "5_disco", "5_doctor", "5_elf", "5_fairy", "5_fire", "5_garden", "5_hanbok", "5_hawaii", "5_hearts", "5_hero", "5_hoodie", "5_idol", "5_karate", "5_kebaya", "5_kimono", "5_kitty", "5_knight", "5_ladybug", "5_mermaid", "5_pd_apple", "5_pd_bayou", "5_pd_blossom", "5_pd_dawn", "5_pd_desert", "5_pd_dragon", "5_pd_glass", "5_pd_highland", "5_pd_island", "5_pd_rose", "5_pd_sea", "5_pd_sunflower", "5_peacock", "5_pilot", "5_pirate", "5_pjs", "5_pumpkin", "5_qipao", "5_rain", "5_rainbow", "5_rockstar", "5_sailor", "5_santa", "5_scientist", "5_ski", "5_soccer", "5_spring", "5_strawberry", "5_stripes", "5_tangsuit", "5_tennis", "5_unicorn", "5_winter", "5_witch", "6_astronaut", "6_b_builder", "6_b_explorer", "6_b_lion", "6_b_ninja", "6_b_police", "6_b_prince", "6_b_racer", "6_b_robot", "6_b_shark", "6_b_train", "6_b_tux", "6_b_wizard", "6_beach", "6_chef", "6_cowgirl", "6_detective", "6_dino", "6_doctor", "6_elf", "6_fire", "6_garden", "6_hanbok", "6_hero", "6_hoodie", "6_idol", "6_karate", "6_knight", "6_pilot", "6_pirate", "6_pjs", "6_rain", "6_rockstar", "6_santa", "6_scientist", "6_ski", "6_soccer", "6_stripes", "6_tangsuit", "6_winter"]), SHOE_CUT_K=.45;
+const shoeCut=c=>!!(c.shoes && !NO_SHOES.has(c.outfit) && SHOE_CUT.has(c.girl+'_'+c.outfit) && GIRL_ANCHOR[c.girl+'_'+c.outfit]);
+function shoeFeet(a){ const fw=a[2]-a[0], cx=(a[0]+a[2])/2; return [fw, a[4]!=null ? [a[4],a[5]] : [cx-fw*.3, cx+fw*.3]]; }
+let shoeMaskN=0;
+function shoeMask(c){
+  const a=GIRL_ANCHOR[c.girl+'_'+c.outfit], [fw,feet]=shoeFeet(a), y=a[6]-fw*SHOE_CUT_K, id='shm'+(++shoeMaskN);
+  return [id, `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="262"><rect width="200" height="262" fill="#fff"/>`+
+    feet.map(f=>`<rect x="${(f-fw*.42).toFixed(1)}" y="${y.toFixed(1)}" width="${(fw*.84).toFixed(1)}" height="${(262-y).toFixed(1)}" fill="#000"/>`).join('')+'</mask>'];
+}
 function wearLayers(c){
   const a=GIRL_ANCHOR[c.girl+'_'+c.outfit]; if(!a) return '';
   const fw=a[2]-a[0], fh=a[3]-a[1], cx=(a[0]+a[2])/2;
@@ -1758,7 +1768,9 @@ function wearLayers(c){
   let s='';
   if(c.shoes && !NO_SHOES.has(c.outfit)){
     const feet = a[4]!=null ? [a[4],a[5]] : [cx-fw*.3, cx+fw*.3], w=fw*.68, h=w/(WEAR_RATIO[c.shoes]||1);   // big enough to hide the shoes drawn in the outfit picture
-    s+=img(c.shoes, feet[0]-w/2, a[6]-h*.9, w, true)+img(c.shoes, feet[1]-w/2, a[6]-h*.9, w);
+    // cut legs: the shoe's top third overlaps the leg end; otherwise it sits on the drawn feet
+    const y = shoeCut(c) ? a[6]-fw*SHOE_CUT_K-h*.3 : a[6]-h*.9;
+    s+=img(c.shoes, feet[0]-w/2, y, w, true)+img(c.shoes, feet[1]-w/2, y, w);
   }
   if(c.hat && !ownHat(c)){
     const [k,low]=HAT_FIT[c.hat]||[1.6,.1], w=fw*k, h=w/(WEAR_RATIO[c.hat]||1);
@@ -1775,7 +1787,8 @@ function wearLayers(c){
 /* ================= GIRL SVG ================= */
 function girlSVG(c){
   const pic = c.girl!=null && !c.lineart && picSrc('g', c.girl+'_'+c.outfit);
-  if(pic) return `<svg viewBox="0 0 200 262" xmlns="http://www.w3.org/2000/svg" class="${c.cls||''}"><image href="${pic}" width="200" height="262"/>${wearLayers(c)}</svg>`;
+  if(pic){ const m=shoeCut(c)?shoeMask(c):null;
+    return `<svg viewBox="0 0 200 262" xmlns="http://www.w3.org/2000/svg" class="${c.cls||''}">${m?'<defs>'+m[1]+'</defs>':''}<image href="${pic}" width="200" height="262"${m?` mask="url(#${m[0]})"`:''}/>${wearLayers(c)}</svg>`; }
   const hc=c.hairColor, sk=c.skin||'#ffe0cc', dc=c.dressColor||'#a855f7';
   const A=k=>(c.acc||[]).includes(k);
   const dark='#3a2b4f';
