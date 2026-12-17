@@ -59,13 +59,13 @@ h2 { font-size:20px; text-align:center; margin:4px 0; text-shadow:0 2px 6px rgba
 .note { position:absolute; font-size:16px; animation:noteup 2.4s ease-out infinite; opacity:0; pointer-events:none; }
 @keyframes noteup { 0%{transform:translateY(0);opacity:0} 15%{opacity:1} 100%{transform:translateY(-46px) rotate(20deg);opacity:0} }
 
-#menuGrid { display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:minmax(64px,118px); align-content:center; gap:8px; width:100%; flex:1; min-height:0; }
+#menuGrid { display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:minmax(64px,118px); align-content:center; gap:8px; width:100%; flex:1; min-height:0; }
 #scr-home { padding-bottom:calc(env(safe-area-inset-bottom) + 8px); }
 #scr-home .mcard { padding:6px 4px; font-size:12px; line-height:1.15; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
 #scr-home .mcard .mi { font-size:26px; margin-bottom:2px; } #scr-home .mcard .mi svg { width:30px; height:30px; }
 #scr-home .appVer { margin:6px 0 0; }
 #homeGirls { max-width:420px; }
-@media (min-aspect-ratio: 1/1) { #menuGrid { grid-template-columns:repeat(5,1fr); } #homeGirls { max-width:300px; } }
+@media (min-aspect-ratio: 1/1) { #menuGrid { grid-template-columns:repeat(10,1fr); } #homeGirls { max-width:300px; } }
 .mcard { border:none; border-radius:20px; padding:12px 6px 10px; color:#fff; font-weight:900; font-size:14px;
   box-shadow:0 6px 0 rgba(0,0,0,.3), 0 8px 20px rgba(0,0,0,.25); position:relative; overflow:hidden; }
 .mcard:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.3); }
@@ -515,6 +515,7 @@ b.exL { background:#fde047; color:#1e0b45; border-radius:8px; padding:0 6px; }
 .gateMsg.ready { background:linear-gradient(135deg,#4ade80,#0ea5e9); }
 .gateDots { letter-spacing:2px; color:#fde047; margin-left:4px; }
 #gateBar.nudge .gateMsg { animation:shake .4s; outline:3px solid #fde047; }
+#menuGrid .mcard { grid-column:span 2; }   /* half-columns so a short last row can sit centred (centerMenu) */
 #menuGrid.mode-learn [data-fun], #menuGrid.mode-game [data-learn] { display:none; }
 #menuGrid.mode-learn, #menuGrid.mode-game { grid-auto-rows:minmax(64px,150px); }
 #menuGrid.mode-learn .mcard, #menuGrid.mode-game .mcard { font-size:15px; } #menuGrid.mode-learn .mcard .mi, #menuGrid.mode-game .mcard .mi { font-size:34px; }
@@ -1018,7 +1019,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.3', APP_DATE='4 Dec 2026';
+const APP_VERSION='3.4', APP_DATE='17 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -1523,7 +1524,7 @@ function bestVoice(){
 }
 let speaking=false, sayGen=0;
 function speakPart(text, opts, gen, last){
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(text.replace(/\bMira\b/g,'Meera'));   // say it 'Meera'
   const v = bestVoice(); if(v){ u.voice=v; u.lang=v.lang; }
   const nat = v && isNatural(v);
   // natural voices already have expression; the plain ones get a touch of lift
@@ -4368,7 +4369,7 @@ function flashUnlock(){
 function renderGate(){
   const el=$('gateBar'), grid=$('menuGrid'); if(!el || !grid) return;
   const mode = !gateOn() ? 'all' : gameTime() ? 'game' : 'learn';
-  grid.className = 'mode-'+mode;
+  grid.className = 'mode-'+mode; centerMenu();
   if(S.parentMode){ el.innerHTML=`<div class="gateMsg parent">👨‍👩‍👧 Parent mode: all games open <button onclick="setParentMode(false)">Turn off</button></div>`; return; }
   if(mode==='all'){ el.innerHTML=''; return; }
   const per=S.gate.per, have=S.readCredit;
@@ -4376,6 +4377,17 @@ function renderGate(){
     ? `<div class="gateMsg ready">🎮 Game time! Pick one game</div>`
     : `<div class="gateMsg">⭐ ${per-have} more to go until game time <span class="gateDots">${'●'.repeat(have)}${'○'.repeat(per-have)}</span></div>`;
 }
+// a short last row of tiles sits in the middle instead of on the left
+function centerMenu(){
+  const grid=$('menuGrid'); if(!grid) return;
+  const cards=[...grid.querySelectorAll('.mcard')];
+  cards.forEach(c=>c.style.gridColumn='');
+  const vis=cards.filter(c=>getComputedStyle(c).display!=='none');
+  const per=getComputedStyle(grid).gridTemplateColumns.split(' ').length/2;
+  const left=vis.length%per; if(!left) return;
+  vis[vis.length-left].style.gridColumn = (per-left+1)+' / span 2';
+}
+addEventListener('resize', centerMenu);
 function gateGame(start){
   if(gameTime()){ S.readCredit=0; save(); }   // one game per game time
   start();
