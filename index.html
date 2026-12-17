@@ -1098,7 +1098,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.11', APP_DATE='17 Dec 2026';
+const APP_VERSION='3.12', APP_DATE='17 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -1757,8 +1757,8 @@ function wearLayers(c){
     return `<image href="${s}" x="${(flip?-x-w:x).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"${flip?' transform="scale(-1 1)"':''}/>`; };
   let s='';
   if(c.shoes && !NO_SHOES.has(c.outfit)){
-    const feet = a[4]!=null ? [a[4],a[5]] : [cx-fw*.3, cx+fw*.3], w=fw*.52, h=w/(WEAR_RATIO[c.shoes]||1);
-    s+=img(c.shoes, feet[0]-w/2, a[6]-h*.95, w, true)+img(c.shoes, feet[1]-w/2, a[6]-h*.95, w);
+    const feet = a[4]!=null ? [a[4],a[5]] : [cx-fw*.3, cx+fw*.3], w=fw*.68, h=w/(WEAR_RATIO[c.shoes]||1);   // big enough to hide the shoes drawn in the outfit picture
+    s+=img(c.shoes, feet[0]-w/2, a[6]-h*.9, w, true)+img(c.shoes, feet[1]-w/2, a[6]-h*.9, w);
   }
   if(c.hat && !ownHat(c)){
     const [k,low]=HAT_FIT[c.hat]||[1.6,.1], w=fw*k, h=w/(WEAR_RATIO[c.hat]||1);
