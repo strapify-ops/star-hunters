@@ -545,6 +545,19 @@ b.exL { background:#fde047; color:#1e0b45; border-radius:8px; padding:0 6px; }
 .bbRare { display:inline-block; padding:4px 14px; border-radius:999px; font-weight:900; font-size:15px; }
 .bbR1 { background:#a5f3fc; color:#164e63; } .bbR2 { background:#f0abfc; color:#701a75; } .bbR3 { background:linear-gradient(135deg,#fde047,#f59e0b); color:#713f12; }
 .bbTileImg { width:100%; height:100%; object-fit:contain; }
+#dhWrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:6px; }
+#dhStage { position:relative; width:min(100%, calc((100dvh - 290px) * 0.75)); aspect-ratio:1086/1448; touch-action:none; user-select:none; }
+#dhHouse { width:100%; height:100%; display:block; border-radius:18px; pointer-events:none; }
+.dhToy { position:absolute; width:15%; transform:translate(-50%,-85%); touch-action:none; cursor:grab; filter:drop-shadow(0 4px 4px rgba(0,0,0,.35)); transition:transform .15s; }
+.dhToy img { width:100%; display:block; pointer-events:none; }
+.dhToy.lift { transform:translate(-50%,-85%) scale(1.25); z-index:50; transition:none; }
+.dhToy.hop { animation:dhHop .5s; }
+@keyframes dhHop { 40% { transform:translate(-50%,-110%) rotate(-8deg); } }
+#dhTrayLbl { font-weight:900; font-size:14px; opacity:.85; }
+#dhTray { width:100%; min-height:74px; display:flex; gap:8px; overflow-x:auto; padding:6px; border-radius:18px; background:rgba(255,255,255,.1); border:1px dashed rgba(255,255,255,.35); touch-action:pan-x; }
+#dhTray .dhTrayToy { flex:none; width:64px; height:64px; touch-action:none; position:relative; }
+#dhTray .dhTrayToy img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+#dhTray:empty::before { content:'All your toys are in the house!'; margin:auto; font-weight:800; opacity:.7; font-size:14px; }
 #collGrid { width:100%; display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; }
 .collCard { position:relative; border-radius:18px; background:var(--glass, rgba(255,255,255,.1)); border:1px solid rgba(255,255,255,.18); padding:6px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:900; font-size:12px; color:#fff; }
 .collCard img { width:100%; aspect-ratio:1; object-fit:contain; }
@@ -751,7 +764,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
       <button class="mcard c4" data-fun onclick="gateGame(()=>startKitchen('sushi'))"><span class="mi" id="miSushi"></span>Sushi Bar</button>
       <button class="mcard c7" data-fun onclick="gateGame(()=>go('pet'))"><span class="mi" id="miPet"></span>Boba Buddy</button>
       <button class="mcard c9" onclick="startShop()"><span class="mi">🎁</span>Sticker Shop</button>
-      <button class="mcard c5" onclick="startCollection()"><span class="mi"><img class="bbTileImg" src="pics/bb/bunny.webp" alt=""></span>My Collection</button>
+      <button class="mcard c5" onclick="startCollection()"><span class="mi"><img class="bbTileImg" src="pics/bb/dollhouse.webp" alt=""></span>My Dollhouse</button>
     </div>
     <div class="appVer" data-ver></div>
   </div>
@@ -765,9 +778,15 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 
   <!-- BLIND BOX COLLECTION -->
   <div class="screen" id="scr-coll">
-    <h2>My Collection</h2>
+    <h2 id="collTitle">My Dollhouse</h2>
     <p class="sub" id="collProg"></p>
-    <div id="collGrid"></div>
+    <div id="dhWrap">
+      <div id="dhStage"><img id="dhHouse" src="pics/bb/house.webp" alt="" draggable="false"></div>
+      <div id="dhTrayLbl">Toy box: drag a toy into your house!</div>
+      <div id="dhTray"></div>
+    </div>
+    <div id="collGrid" style="display:none"></div>
+    <button class="bigbtn" id="collToggle" onclick="collToggle()">All my toys</button>
   </div>
   <div id="bbOverlay" class="bbOverlay" style="display:none"></div>
 
@@ -1049,7 +1068,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.7', APP_DATE='17 Dec 2026';
+const APP_VERSION='3.8', APP_DATE='17 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -4407,36 +4426,66 @@ function addReadCredit(){
 /* Blind box: a surprise toy for every target reached, opened before game time starts.
    Pictures pics/bb/<id>.webp (Codex). r: 1 common, 2 rare, 3 super rare. */
 const BB_ITEMS = [
-  {id:'bunny', r:1, nm:'Bunny Plush'},
-  {id:'kitty', r:1, nm:'Teacup Kitty'},
-  {id:'puppy', r:1, nm:'Puppy Pal'},
-  {id:'panda', r:1, nm:'Bamboo Panda'},
-  {id:'hamster', r:1, nm:'Hammy'},
-  {id:'cupcake', r:1, nm:'Cupcake Squishy'},
-  {id:'icecream', r:1, nm:'Ice Cream Pal'},
-  {id:'boba', r:1, nm:'Boba Buddy'},
-  {id:'duck', r:1, nm:'Rubber Ducky'},
-  {id:'frog', r:1, nm:'Froggy'},
-  {id:'strawbear', r:1, nm:'Strawberry Bear'},
-  {id:'cloud', r:1, nm:'Rainy Cloud'},
-  {id:'hairclips', r:1, nm:'Hair Clips'},
-  {id:'purse', r:1, nm:'Heart Purse'},
-  {id:'butterfly', r:1, nm:'Butterfly'},
-  {id:'ballerina', r:2, nm:'Ballerina Doll'},
-  {id:'mermaid', r:2, nm:'Mermaid Doll'},
-  {id:'fairy', r:2, nm:'Flower Fairy'},
-  {id:'pony', r:2, nm:'Rainbow Pony'},
-  {id:'kpop', r:2, nm:'Pop Star Doll'},
-  {id:'snowglobe', r:2, nm:'Snow Globe'},
-  {id:'dollhouse', r:2, nm:'Mini Dollhouse'},
-  {id:'dragon', r:2, nm:'Baby Dragon'},
-  {id:'tiara', r:2, nm:'Jewel Tiara'},
-  {id:'unicorn', r:3, nm:'Golden Unicorn'},
-  {id:'princess', r:3, nm:'Star Princess'},
-  {id:'wand', r:3, nm:'Magic Wand'},
-  {id:'crystal', r:3, nm:'Rainbow Crystal'},
-  {id:'kitcastle', r:3, nm:'Kitty Castle'},
-  {id:'phoenix', r:3, nm:'Rainbow Bird'}
+  {id:'bunny', r:1, nm:"Bunny Plush"},
+  {id:'kitty', r:1, nm:"Teacup Kitty"},
+  {id:'puppy', r:1, nm:"Puppy Pal"},
+  {id:'panda', r:1, nm:"Bamboo Panda"},
+  {id:'hamster', r:1, nm:"Hammy"},
+  {id:'cupcake', r:1, nm:"Cupcake Squishy"},
+  {id:'icecream', r:1, nm:"Ice Cream Pal"},
+  {id:'boba', r:1, nm:"Boba Buddy"},
+  {id:'duck', r:1, nm:"Rubber Ducky"},
+  {id:'frog', r:1, nm:"Froggy"},
+  {id:'strawbear', r:1, nm:"Strawberry Bear"},
+  {id:'cloud', r:1, nm:"Rainy Cloud"},
+  {id:'hairclips', r:1, nm:"Hair Clips"},
+  {id:'purse', r:1, nm:"Heart Purse"},
+  {id:'butterfly', r:1, nm:"Butterfly"},
+  {id:'ballerina', r:2, nm:"Ballerina Doll"},
+  {id:'mermaid', r:2, nm:"Mermaid Doll"},
+  {id:'fairy', r:2, nm:"Flower Fairy"},
+  {id:'pony', r:2, nm:"Rainbow Pony"},
+  {id:'kpop', r:2, nm:"Pop Star Doll"},
+  {id:'snowglobe', r:2, nm:"Snow Globe"},
+  {id:'dollhouse', r:2, nm:"Mini Dollhouse"},
+  {id:'dragon', r:2, nm:"Baby Dragon"},
+  {id:'tiara', r:2, nm:"Jewel Tiara"},
+  {id:'unicorn', r:3, nm:"Golden Unicorn"},
+  {id:'princess', r:3, nm:"Star Princess"},
+  {id:'wand', r:3, nm:"Magic Wand"},
+  {id:'crystal', r:3, nm:"Rainbow Crystal"},
+  {id:'kitcastle', r:3, nm:"Kitty Castle"},
+  {id:'phoenix', r:3, nm:"Rainbow Bird"},
+  {id:'sq_peach', r:1, nm:"Peach Squishy"},
+  {id:'sq_avocado', r:1, nm:"Avocado Squishy"},
+  {id:'sq_donut', r:1, nm:"Donut Squishy"},
+  {id:'sq_toast', r:1, nm:"Toast Squishy"},
+  {id:'sq_dumpling', r:1, nm:"Dumpling Squishy"},
+  {id:'sq_macaron', r:1, nm:"Macaron Squishy"},
+  {id:'sq_mochi', r:1, nm:"Mochi Cat"},
+  {id:'sq_seal', r:1, nm:"Seal Squishy"},
+  {id:'sq_axolotl', r:1, nm:"Axolotl Squishy"},
+  {id:'sq_strawberry', r:1, nm:"Strawberry Squishy"},
+  {id:'sq_watermelon', r:1, nm:"Melon Squishy"},
+  {id:'sq_pudding', r:1, nm:"Pudding Squishy"},
+  {id:'sq_chick', r:1, nm:"Chick Squishy"},
+  {id:'sq_penguin', r:1, nm:"Penguin Squishy"},
+  {id:'sq_sloth', r:1, nm:"Sloth Squishy"},
+  {id:'sq_pizza', r:1, nm:"Pizza Squishy"},
+  {id:'lipgloss', r:1, nm:"Play Lip Gloss"},
+  {id:'bracelet', r:1, nm:"Bead Bracelet"},
+  {id:'sq_corgi', r:2, nm:"Corgi Bun"},
+  {id:'sq_narwhal', r:2, nm:"Narwhal Squishy"},
+  {id:'sq_jelly', r:2, nm:"Jellyfish Squishy"},
+  {id:'sq_cake', r:2, nm:"Party Cake Squishy"},
+  {id:'pet_hedgehog', r:2, nm:"Hedgehog Pal"},
+  {id:'pet_fox', r:2, nm:"Fox Pal"},
+  {id:'lps_dollbed', r:2, nm:"Doll Bed"},
+  {id:'locket', r:2, nm:"Heart Locket"},
+  {id:'sq_galaxy', r:3, nm:"Galaxy Bunny"},
+  {id:'sq_rainbowcat', r:3, nm:"Rainbow Mochi"},
+  {id:'mermaidshell', r:3, nm:"Mermaid Shell"},
+  {id:'fairyhouse', r:3, nm:"Mushroom House"}
 ];
 S.bb = S.bb ?? {};
 const BB_RARE = {1:'Common', 2:'Rare', 3:'Super rare!'};
@@ -4475,12 +4524,49 @@ function closeBlindBox(){
   setTimeout(()=>say('Game time! Pick a game!'), 200); flashUnlock(); renderGate();
 }
 setTimeout(()=>{ if(S.bbPending && $('scr-home').classList.contains('active')) showBlindBox(); }, 1500);
-function startCollection(){ go('coll'); renderCollection(); say('Here is your collection!'); }
+function startCollection(){ go('coll'); collShowGrid=false; renderCollection(); say('Here is your dollhouse! Drag your toys anywhere you like!'); }
+let collShowGrid=false;
+function collToggle(){ sPop(); collShowGrid=!collShowGrid; renderCollection(); }
+S.bbPos = S.bbPos ?? {};
 function renderCollection(){
   const got=BB_ITEMS.filter(i=>S.bb[i.id]).length;
-  $('collProg').textContent=`You have ${got} of ${BB_ITEMS.length}! Finish your learning to win a surprise box.`;
-  $('collGrid').innerHTML=BB_ITEMS.map(i=>{ const n=S.bb[i.id]||0;
-    return `<div class="collCard r${i.r} ${n?'':'no'}" ${n?`onclick="sPop();say('${i.nm.replace(/'/g,"\\'")}!')"`:''}><img src="pics/bb/${i.id}.webp" alt="" loading="lazy">${n?i.nm:'?'}${n>1?`<span class="cnt">x${n}</span>`:''}</div>`; }).join('');
+  $('collProg').textContent=`You have ${got} of ${BB_ITEMS.length} toys! Finish your learning to win a surprise box.`;
+  $('dhWrap').style.display=collShowGrid?'none':''; $('collGrid').style.display=collShowGrid?'':'none';
+  $('collTitle').textContent=collShowGrid?'All my toys':'My Dollhouse';
+  $('collToggle').textContent=collShowGrid?'Back to my dollhouse':'All my toys';
+  if(collShowGrid){
+    $('collGrid').innerHTML=BB_ITEMS.map(i=>{ const n=S.bb[i.id]||0;
+      return `<div class="collCard r${i.r} ${n?'':'no'}" ${n?`onclick="sPop();say(${JSON.stringify(i.nm+'!').replace(/"/g,'&quot;')})"`:''}><img src="pics/bb/${i.id}.webp" alt="" loading="lazy">${n?i.nm:'?'}${n>1?`<span class="cnt">x${n}</span>`:''}</div>`; }).join('');
+    return;
+  }
+  const st=$('dhStage'); st.querySelectorAll('.dhToy').forEach(e=>e.remove());
+  const owned=BB_ITEMS.filter(i=>S.bb[i.id]);
+  owned.filter(i=>S.bbPos[i.id]).forEach(i=>{
+    const d=document.createElement('div'); d.className='dhToy'; d.dataset.id=i.id;
+    d.innerHTML=`<img src="pics/bb/${i.id}.webp" alt="">`; d.style.left=S.bbPos[i.id].x+'%'; d.style.top=S.bbPos[i.id].y+'%'; d.style.zIndex=Math.round(S.bbPos[i.id].y);
+    d.onpointerdown=e=>dhGrab(e,i.id,d); st.appendChild(d);
+  });
+  $('dhTray').innerHTML=owned.filter(i=>!S.bbPos[i.id]).map(i=>`<div class="dhTrayToy" onpointerdown="dhGrab(event,'${i.id}',null)"><img src="pics/bb/${i.id}.webp" alt=""></div>`).join('');
+}
+function dhGrab(e,id,el){
+  e.preventDefault(); const st=$('dhStage'), it=BB_ITEMS.find(x=>x.id===id);
+  let ghost=el, moved=false; const x0=e.clientX, y0=e.clientY;
+  if(!ghost){ ghost=document.createElement('div'); ghost.className='dhToy'; ghost.innerHTML=`<img src="pics/bb/${id}.webp" alt="">`; st.appendChild(ghost); }
+  ghost.classList.add('lift');
+  const place=(cx,cy)=>{ const r=st.getBoundingClientRect(); ghost.style.left=((cx-r.left)/r.width*100)+'%'; ghost.style.top=((cy-r.top)/r.height*100+6)+'%'; };
+  if(!el) place(e.clientX,e.clientY);
+  const mv=ev=>{ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8) moved=true; place(ev.clientX,ev.clientY); };
+  const up=ev=>{
+    removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
+    ghost.classList.remove('lift');
+    const r=st.getBoundingClientRect(), inside=ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom;
+    if(!moved){ if(el){ sPop(); say(it.nm+'!'); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); return; }
+      S.bbPos[id]={x:30+Math.random()*40, y:30+Math.random()*50}; }      // tap in the toy box: pop it into the house
+    else if(inside){ S.bbPos[id]={x:Math.max(4,Math.min(96,(ev.clientX-r.left)/r.width*100)), y:Math.max(8,Math.min(98,(ev.clientY-r.top)/r.height*100+6))}; }
+    else delete S.bbPos[id];                                               // dropped outside: back to the toy box
+    save(); sPop(); renderCollection();
+  };
+  addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
 }
 function flashUnlock(){
   const b=document.createElement('div'); b.className='unlockToast'; b.textContent='🎮 Game time!';
