@@ -1098,7 +1098,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.10', APP_DATE='17 Dec 2026';
+const APP_VERSION='3.11', APP_DATE='17 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3054,7 +3054,21 @@ const F2 = [
   {id:'hair_rainbow', c:'hair', nm:"rainbow hair"},
   {id:'hair_curly', c:'hair', nm:"curly hair"},
   {id:'hair_spiky', c:'hair', nm:"spiky hair"},
-  {id:'hair_bun', c:'hair', nm:"bun"}
+  {id:'hair_bun', c:'hair', nm:"bun"},
+  {id:'hair_mohawk', c:'hair', nm:"mohawk"},
+  {id:'hat_crown', c:'hats', nm:"crown"},
+  {id:'hat_party', c:'hats', nm:"party hat"},
+  {id:'hat_witch', c:'hats', nm:"witch hat"},
+  {id:'hat_chef', c:'hats', nm:"chef hat"},
+  {id:'hat_unicorn', c:'hats', nm:"unicorn headband"},
+  {id:'hat_bow', c:'hats', nm:"big bow"},
+  {id:'ears_cat', c:'hats', nm:"kitty ears"},
+  {id:'ears_bunny', c:'hats', nm:"bunny ears"},
+  {id:'glasses_heart', c:'extra', nm:"heart glasses"},
+  {id:'glasses_round', c:'extra', nm:"rainbow glasses"},
+  {id:'cheeks', c:'extra', nm:"rosy cheeks"},
+  {id:'freckles', c:'extra', nm:"freckles"},
+  {id:'bandaid', c:'extra', nm:"band-aid"}
 ];
 // size (% of the stage width) and where a tapped part lands [x%, y%] (two spots = left/right pair)
 const F2_CAT = {
@@ -3062,7 +3076,7 @@ const F2_CAT = {
   nose:{w:15, at:[[50,54]], ico:'nose_clown'}, mouth:{w:30, at:[[50,68]], ico:'mouth_laugh'}, hair:{w:92, at:[[50,30]], ico:'hair_rainbow'},
   hats:{w:52, at:[[50,13]], ico:'hat_crown'}, extra:{w:50, at:[[50,43]], ico:'stache'},
 };
-const F2_W = {stache:30, cheeks:62, freckles:22, bandaid:18, ears_cat:70, ears_bunny:60, hat_bow:34};
+const F2_W = {stache:30, cheeks:62, freckles:22, bandaid:18, ears_cat:70, ears_bunny:60, hat_bow:34, hair_mohawk:40, glasses_heart:56, glasses_round:56};
 const F2_AT = {stache:[50,61], cheeks:[50,57], freckles:[35,55], bandaid:[67,32], ears_cat:[50,12], ears_bunny:[50,6]};
 let faceBaseId='base_girl', faceCat='eyes', facePlaced=[], faceSel=null, faceTapN={};
 const f2img = id => `pics/f2/${id}.webp`;
