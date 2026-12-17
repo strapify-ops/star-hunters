@@ -533,6 +533,15 @@ b.exL { background:#fde047; color:#1e0b45; border-radius:8px; padding:0 6px; }
 /* ================= v3 REFRESH =================
 */
 
+
+/* ===== swipe rows: no scroll bar, big arrows instead (kids can't use bars) ===== */
+.swWrap { position:relative; flex-shrink:0; }
+.swWrap > .swRow { scrollbar-width:none; scroll-behavior:smooth; }
+.swWrap > .swRow::-webkit-scrollbar { display:none; }
+.swArrow { position:absolute; top:50%; z-index:5; width:46px; height:46px; margin-top:-23px; border:none; border-radius:50%; background:linear-gradient(135deg,#f472b6,#a855f7); color:#fff; font-size:30px; font-weight:900; line-height:44px; padding:0; border:3px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.45); display:none; }
+.swArrow.l { left:-4px; } .swArrow.r { right:-4px; animation:swNudge 1.4s ease-in-out infinite; }
+.swArrow.on { display:block; }
+@keyframes swNudge { 50% { transform:translateX(5px); } }
 /* ===== Funny Face v3.9 ===== */
 #scr-face #faceSkins { display:flex; gap:6px; justify-content:center; flex-wrap:nowrap; width:100%; margin-bottom:4px; }
 .fbPick { width:48px; height:48px; border-radius:14px; border:2px solid transparent; background:rgba(255,255,255,.12); padding:3px; }
@@ -1089,7 +1098,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.9', APP_DATE='17 Dec 2026';
+const APP_VERSION='3.10', APP_DATE='17 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -4544,6 +4553,27 @@ function closeBlindBox(){
   setTimeout(()=>say('Game time! Pick a game!'), 200); flashUnlock(); renderGate();
 }
 setTimeout(()=>{ if(S.bbPending && $('scr-home').classList.contains('active')) showBlindBox(); }, 1500);
+
+// Swipe rows: hide the scroll bar and show ◀ ▶ arrows (the ▶ wiggles while there's more to see).
+const SW_ROWS='#duItems, .duItems, #picRow, #dotsPicRow, #faceTray, .stickTray, #dhTray';
+function swSetup(){
+  document.querySelectorAll(SW_ROWS).forEach(el=>{
+    if(el.parentElement.classList.contains('swWrap')) return;
+    const cs=getComputedStyle(el), w=document.createElement('div'); w.className='swWrap';
+    w.style.width=cs.width==='auto'?'100%':(el.style.width||(/100vw/.test(el.getAttribute('style')||'')?'100vw':''))||'100%';
+    if(el.matches('#duItems, .duItems')){ w.style.width='100vw'; w.style.marginLeft='calc(50% - 50vw)'; w.style.marginRight='calc(50% - 50vw)'; el.style.width='100%'; el.style.margin='0'; }
+    else w.style.width='100%';
+    el.parentElement.insertBefore(w, el); w.appendChild(el); el.classList.add('swRow');
+    const mk=(c,t,d)=>{ const b=document.createElement('button'); b.className='swArrow '+c; b.textContent=t; b.setAttribute('aria-label',c==='l'?'Back':'More');
+      b.onclick=e=>{ e.stopPropagation(); sPop(); el.scrollBy({left:d*el.clientWidth*.8}); }; w.appendChild(b); return b; };
+    const L=mk('l','‹',-1), R=mk('r','›',1);
+    const upd=()=>{ const max=el.scrollWidth-el.clientWidth; L.classList.toggle('on', el.scrollLeft>4); R.classList.toggle('on', max>4 && el.scrollLeft<max-4); };
+    el.addEventListener('scroll', upd, {passive:true}); new ResizeObserver(upd).observe(el);
+    new MutationObserver(()=>{ el.scrollLeft=0; setTimeout(upd,60); }).observe(el,{childList:true});
+    upd(); setTimeout(upd,400);
+  });
+}
+addEventListener('load', swSetup); setInterval(swSetup, 1500);
 function startCollection(){ go('coll'); collShowGrid=false; renderCollection(); say('Here is your dollhouse! Drag your toys anywhere you like!'); }
 let collShowGrid=false;
 function collToggle(){ sPop(); collShowGrid=!collShowGrid; renderCollection(); }
