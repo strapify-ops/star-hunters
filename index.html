@@ -267,7 +267,7 @@ svg.lineart * { fill:none !important; stroke:#8b7aa8 !important; stroke-width:2.
 #wordSlots .uSlots { display:flex; gap:3px; }
 #wordSlots .unit.lit { background:rgba(253,224,71,.35); transform:translateY(-6px) scale(1.08); }
 .snd { display:block; width:12px; height:12px; border-radius:50%; background:#fde047; box-shadow:0 0 8px #fde047; }
-.snd.line { width:calc(100% - 14px); height:6px; border-radius:4px; margin:3px 0; }
+.snd.line { width:auto; align-self:stretch; height:6px; border-radius:4px; margin:3px 7px; }   /* no % width: iPhone Safari stretched it across the row */
 .snd.silent { visibility:hidden; }
 .slot { width:52px; height:62px; border-radius:14px; background:rgba(255,255,255,.14); border:3px dashed rgba(255,255,255,.5);
   font-size:34px; font-weight:900; display:flex; align-items:center; justify-content:center; }
@@ -312,7 +312,7 @@ i.sd { font-style:italic; font-weight:900; font-size:1.15em; color:#86efac; lett
 #listRows.n10 .listWord .unit { gap:3px; }
 #listRows.n10 .listWord .slot { font-size:26px; }
 #listRows.n10 .snd { width:8px; height:8px; }
-#listRows.n10 .snd.line { height:5px; margin:1px 0; }
+#listRows.n10 .snd.line { height:5px; margin:1px 5px; }
 #listRows.n10 .speakBtn { padding:3px 8px; font-size:15px; }
 #listRows.n10 .unit.hw::before { top:-11px; font-size:14px; }
 #listRows.n10 .unit.arcS::after, #listRows.n10 .unit.arcM::after, #listRows.n10 .unit.arcE::after { height:11px; border-bottom-width:3px; bottom:-3px; }
@@ -1019,7 +1019,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.4', APP_DATE='17 Dec 2026';
+const APP_VERSION='3.5', APP_DATE='17 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -1581,6 +1581,17 @@ async function sayRecorded(parts, opts, gen){
   if(gen!==sayGen) return;
   speaking=false; duckMusic(false);
   if(opts.onend){ const f=opts.onend; opts.onend=null; f(); }
+}
+// each character says their greeting in their own voice (voice/tts/c/<i>.mp3, made by tts/chars.py)
+function sayChar(i){
+  if(!ac()) return say(GIRLS[i].greet);
+  stopSay(); const gen=++sayGen;
+  Promise.race([ttsBuf('c/'+i+'.mp3'), new Promise(r=>setTimeout(()=>r(null),2500))]).then(async b=>{
+    if(gen!==sayGen) return;
+    if(!ready(b)) return say(GIRLS[i].greet);
+    speaking=true; duckMusic(true); await playOnce(b);
+    if(gen===sayGen){ speaking=false; duckMusic(false); }
+  }).catch(()=>say(GIRLS[i].greet));
 }
 function say(text, opts){
   opts=opts||{}; text=String(text).replace(/\*/g,'');   // *sound* marks are for the screen only
@@ -2662,7 +2673,7 @@ function renderHome(){
   $('kitFeedBtn').textContent='🛎️ Feed '+(him(S.char)?'him':'her')+'!';
   renderGate();
 }
-function pickChar(i){ S.char=i; save(); renderHome(); sPop(); say(GIRLS[i].greet); }
+function pickChar(i){ S.char=i; save(); renderHome(); sPop(); sayChar(i); }
 
 /* ================= DRESS UP ================= */
 const OUTFITS = [['idol','🌟','Idol'],['gown','👑','Gown'],['hoodie','🧢','Street'],['hanbok','🎀','Hanbok'],['pjs','🌙','PJs'],['stripes','🦓','Stripes'],['princess','👸','Princess'],['witch','🧙‍♀️','Witch'],['mermaid','🧜‍♀️','Mermaid'],['barbie','💖','Barbie'],
@@ -2712,7 +2723,7 @@ function renderDU(pop){
       return `<button class="duItem ${o.acc.includes(a[0])?'sel':''}" onclick="duAcc('${a[0]}')">${lock?'🔒':a[1]}</button>`; }).join('');
   $('duItems').innerHTML = items;
 }
-function duPick(i){ duGirl=i; sPop(); renderDU(true); say(GIRLS[i].greet); }
+function duPick(i){ duGirl=i; sPop(); renderDU(true); sayChar(i); }
 function duTabGo(t){ duTab=t; sPop(); renderDU(); }
 function duSet(k,v){
   if(k==='outfit' && !owns('outfits',v)) return askBuy('outfits', v, ()=>duSet(k,v));
