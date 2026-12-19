@@ -948,6 +948,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
     <div id="dotsPicRow"></div>
     <div id="dotsStage"></div>
     <div id="dotsBtnRow">
+      <button class="bigbtn" onclick="dotsShowHint()">💡 Hint</button>
       <button class="bigbtn" onclick="dotsReset()">🔄 Try Again</button>
       <button class="bigbtn gold" onclick="dotsNext()">➡️ Next Picture</button>
     </div>
@@ -1098,7 +1099,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.14', APP_DATE='20 Dec 2026';
+const APP_VERSION='3.15', APP_DATE='20 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3492,9 +3493,10 @@ const DOT_PICS = [
 S.dotsDone = S.dotsDone || {};
 // the picker shows each picture as a little finished preview, ticked once it's been done
 function dotThumb(p){ return `<svg viewBox="0 0 240 300"><polygon points="${p.pts.map(q=>q.join(',')).join(' ')}" fill="${p.color}" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>${p.detail||''}</svg>`; }
-let dtPicIdx=0, dtNext=1, dtDone=false;
+let dtPicIdx=0, dtNext=1, dtDone=false, dtHint=false;   // the next dot only glows after the Hint button
+function dotsShowHint(){ if(dtDone) return; dtHint=true; sPop(); renderDots(); say('Number '+dtNext+' is glowing!'); }
 function startDots(){ dtPicIdx=0; go('dots'); dotsLoad(); say("Let's connect the dots! Tap the numbers in order, or drag your finger from dot to dot!"); }
-function dotsLoad(){ dtNext=1; dtDone=false; dotsPicRow(); renderDots(); }
+function dotsLoad(){ dtNext=1; dtDone=false; dtHint=false; dotsPicRow(); renderDots(); }
 function dotsPicRow(){
   // a mystery "?" until it's been drawn, then the finished picture with a tick
   $('dotsPicRow').innerHTML = DOT_PICS.map((p,i)=>{ const done=S.dotsDone[p.label];
@@ -3502,7 +3504,7 @@ function dotsPicRow(){
   const b=$('dotsPicRow').children[dtPicIdx]; if(b) b.scrollIntoView({block:'nearest', inline:'center'});
 }
 function dotsPick(i){ dtPicIdx=i; dotsLoad(); sPop(); }
-function dotsReset(){ dtNext=1; dtDone=false; renderDots(); sPop(); }
+function dotsReset(){ dtNext=1; dtDone=false; dtHint=false; renderDots(); sPop(); }
 function dotsNext(){
   // next picture not done yet (round again once they've all been done)
   let i=dtPicIdx; for(let k=1;k<=DOT_PICS.length;k++){ const j=(dtPicIdx+k)%DOT_PICS.length; if(!S.dotsDone[DOT_PICS[j].label]){ i=j; break; } if(k===DOT_PICS.length) i=(dtPicIdx+1)%DOT_PICS.length; }
@@ -3516,7 +3518,7 @@ function renderDots(){
   if(dtDone) s += `<line x1="${pts[pts.length-1][0]}" y1="${pts[pts.length-1][1]}" x2="${pts[0][0]}" y2="${pts[0][1]}" stroke="${pic.color}" stroke-width="6" stroke-linecap="round"/>`;
   if(dtDone && pic.detail) s += `<g class="dotDetail">${pic.detail}</g>`;
   pts.forEach((p,i)=>{
-    const num=i+1, state = num<dtNext ? 'done' : (num===dtNext ? 'next' : 'todo');
+    const num=i+1, state = num<dtNext ? 'done' : (num===dtNext && dtHint ? 'next' : 'todo');
     s += `<g class="dotPt ${state}" onclick="dotsTap(${num})"><circle cx="${p[0]}" cy="${p[1]}" r="${state==='next'?16:13}" fill="${state==='todo'?'#fff':pic.color}"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" font-size="15" font-weight="900" fill="${state==='todo'?'#333':'#fff'}">${num}</text></g>`;
   });
   $('dotsStage').innerHTML = `<svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
@@ -3551,7 +3553,7 @@ function dotsTap(num, fromDrag){
   if(dtDone) return;
   const pic = DOT_PICS[dtPicIdx];
   if(num!==dtNext){ sNo(); say('Look for number '+dtNext+'!'); return; }
-  dtNext++; sPop();
+  dtNext++; dtHint=false; sPop();
   if(dtNext > pic.pts.length){
     dtDone=true; cheer(); addStars(3); addReadCredit(); S.dotsDone[pic.label]=1; save(); dotsPicRow();
     setTimeout(()=>say(pic.label+' is all done! Great connecting!'),700);
