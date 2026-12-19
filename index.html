@@ -1098,7 +1098,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.13', APP_DATE='17 Dec 2026';
+const APP_VERSION='3.14', APP_DATE='20 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -4559,11 +4559,13 @@ function bbPick(){
 let bbTaps=0;
 function showBlindBox(){
   if(!S.bbPending) return;
-  const o=$('bbOverlay'); bbTaps=0;
+  const o=$('bbOverlay'); if(o.style.display==='flex') return;   // already showing (two timers can both call this)
+  bbTaps=0;
   o.innerHTML=`<h3>You did it! A surprise box!</h3><div class="bbBox" onclick="tapBlindBox(this)">${BB_BOX}</div><div class="bbSub">Tap the box to open it!</div>`;
   o.style.display='flex'; say('You did it! Here is a surprise box! Tap it to open it!');
 }
 function tapBlindBox(el){
+  if(!S.bbPending || !el.isConnected || bbTaps>=3) return;   // fast taps: one prize per box
   bbTaps++; sPop(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   if(bbTaps<3) return;
   const it=bbPick(), had=S.bb[it.id]||0;
@@ -4625,17 +4627,21 @@ function renderCollection(){
   });
   $('dhTray').innerHTML=owned.filter(i=>!S.bbPos[i.id]).map(i=>`<div class="dhTrayToy" onpointerdown="dhGrab(event,'${i.id}',null)"><img src="pics/bb/${i.id}.webp" alt=""></div>`).join('');
 }
+let dhActive=null;   // one toy at a time; a second finger is ignored
 function dhGrab(e,id,el){
-  e.preventDefault(); const st=$('dhStage'), it=BB_ITEMS.find(x=>x.id===id);
+  e.preventDefault(); if(dhActive!==null) return;
+  const st=$('dhStage'), it=BB_ITEMS.find(x=>x.id===id), pid=e.pointerId; dhActive=pid;
   let ghost=el, moved=false; const x0=e.clientX, y0=e.clientY;
   if(!ghost){ ghost=document.createElement('div'); ghost.className='dhToy'; ghost.innerHTML=`<img src="pics/bb/${id}.webp" alt="">`; st.appendChild(ghost); }
   ghost.classList.add('lift');
   const place=(cx,cy)=>{ const r=st.getBoundingClientRect(); ghost.style.left=((cx-r.left)/r.width*100)+'%'; ghost.style.top=((cy-r.top)/r.height*100+6)+'%'; };
   if(!el) place(e.clientX,e.clientY);
-  const mv=ev=>{ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8) moved=true; place(ev.clientX,ev.clientY); };
+  const mv=ev=>{ if(ev.pointerId!==pid) return; if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8) moved=true; place(ev.clientX,ev.clientY); };
   const up=ev=>{
+    if(ev.pointerId!==pid) return;   // another finger lifting must not drop this toy
     removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
-    ghost.classList.remove('lift');
+    dhActive=null; ghost.classList.remove('lift');
+    if(ev.type==='pointercancel'){ renderCollection(); return; }   // browser took the touch (scroll etc): leave the toy where it was
     const r=st.getBoundingClientRect(), inside=ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom;
     if(!moved){ if(el){ sPop(); say(it.nm+'!'); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); return; }
       S.bbPos[id]={x:30+Math.random()*40, y:30+Math.random()*50}; }      // tap in the toy box: pop it into the house
