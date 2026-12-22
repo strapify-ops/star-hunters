@@ -746,6 +746,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 #sumLine { font-size:58px; font-weight:900; text-align:center; line-height:1.15; white-space:nowrap; }
 #sumLine .op { color:#fde047; margin:0 10px; } #sumLine .q { color:#f472b6; } #sumLine .q.ok { color:#4ade80; }
 #sumField { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:150px; margin:6px 0; }
+#sumField.hid { visibility:hidden; }
 .sumBox { flex:0 1 auto; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:10px; border-radius:22px; background:var(--glass); border:1px solid var(--line); }
 .sumOp { font-size:34px; font-weight:900; color:#fde047; }
 .sumImp { position:relative; width:50px; height:50px; cursor:pointer; }
@@ -1127,7 +1128,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.16', APP_DATE='22 Dec 2026';
+const APP_VERSION='3.17', APP_DATE='22 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3404,7 +3405,8 @@ function pickCount(btn,n){
 
 /* ================= PLUS & MINUS =================
    Little sums with demons to count. Starts with adding up to 5, then mixes in taking away,
-   then goes up to 10 (S.sumWins = sums right first go). The answer only shows once it is picked. */
+   then goes up to 10 (S.sumWins = sums right first go). The answer only shows once it is picked.
+   No help by default (owner, 22 Dec): Hint 1 shows the demons, Hint 2 counts them out loud. */
 const NUM_WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 let sum=null, sumGen=0;
 const capFirst=t=>t[0].toUpperCase()+t.slice(1);
@@ -3420,7 +3422,7 @@ function nextSum(){
     const big=rndInt(2,max), b=rndInt(1,big-1);   // big = the total (plus) or what we start with (minus)
     sum=minus ? {minus,a:big,b,ans:big-b} : {minus,a:big-b,b,ans:big};
   }while(last && last.minus===sum.minus && last.a===sum.a && last.b===sum.b);
-  sum.done=false; sum.missed=false; sum.n=0;
+  sum.done=false; sum.missed=false; sum.n=0; sum.shown=false; $('sumField').classList.add('hid');
   const imps=(n,col,from)=>Array.from({length:n},(_,i)=>`<span class="sumImp" data-i="${from+i}" onclick="sumCount(this)">${impSVG(IMP_COLS[col])}</span>`).join('');
   $('sumLine').innerHTML=`${sum.a}<span class="op">${sum.minus?'−':'+'}</span>${sum.b}<span class="op">=</span><span class="q" id="sumQ">?</span>`;
   $('sumField').innerHTML= sum.minus ? `<div class="sumBox">${imps(sum.a,0,0)}</div>`
@@ -3430,8 +3432,6 @@ function nextSum(){
   $('sumGrid').innerHTML=shuffle([...opts]).map(n=>`<button class="tile" style="font-size:40px" onclick="pickSum(this,${n})">${n}</button>`).join('');
   $('sumFeedback').textContent='';
   sumSay();
-  // taking away: the last ones get crossed out one at a time
-  if(sum.minus) for(let i=0;i<sum.b;i++) setTimeout(()=>{ if(sumOn(g)) sumImps()[sum.a-1-i].classList.add('gone'); }, 900+i*300);
 }
 const sumImps=()=>[...document.querySelectorAll('#sumField .sumImp')];
 function sumSay(){ if(sum && !sum.done){ sum.hintRun=(sum.hintRun||0)+1; say(sumAsk(sum)); } }
@@ -3440,13 +3440,21 @@ function sumCount(el, fromHint){
   if(!fromHint) sum.hintRun=(sum.hintRun||0)+1;   // the child takes over from the hint
   sum.n++; el.insertAdjacentHTML('beforeend',`<b>${sum.n}</b>`); sPop(); say(NUM_WORDS[sum.n]);
 }
+const sumTip=()=>sum.minus?'Count the ones that are left!':'Count them all!';
 function sumHint(){
   if(!sum || sum.done) return;
   const g=sumGen, run=sum.hintRun=(sum.hintRun||0)+1;
+  if(!sum.shown){
+    sum.shown=true; sPop(); $('sumField').classList.remove('hid');
+    const t=sumTip(); $('sumFeedback').textContent=t; say(t);
+    // taking away: the last ones get crossed out one at a time
+    if(sum.minus) for(let i=0;i<sum.b;i++) setTimeout(()=>{ if(sumOn(g)) sumImps()[sum.a-1-i].classList.add('gone'); }, 500+i*300);
+    return;
+  }
   sum.n=0; document.querySelectorAll('#sumField .sumImp b').forEach(b=>b.remove());
   const left=sumImps();
   if(sum.minus) left.splice(sum.ans).forEach(el=>el.classList.add('gone'));
-  $('sumFeedback').textContent=sum.minus?'Count the ones that are left!':'Count them all!';
+  $('sumFeedback').textContent=sumTip();
   left.forEach((el,i)=>setTimeout(()=>{ if(sumOn(g) && sum.hintRun===run) sumCount(el,true); }, 200+i*850));
 }
 function pickSum(btn,n){
@@ -3461,7 +3469,7 @@ function pickSum(btn,n){
   } else {
     sum.missed=true; sum.hintRun=(sum.hintRun||0)+1;
     btn.classList.add('wrong'); sNo(); setTimeout(()=>btn.classList.remove('wrong'),500);
-    const t=sum.minus?'Count the ones that are left!':'Count them all!'; $('sumFeedback').textContent=t; say(t);
+    const t=sum.shown?sumTip():'Have another look!'; $('sumFeedback').textContent=t; say(t);
   }
 }
 
