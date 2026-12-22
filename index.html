@@ -1231,7 +1231,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.22', APP_DATE='23 Dec 2026';
+const APP_VERSION='3.23', APP_DATE='23 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3351,20 +3351,21 @@ function kNew(kind){
   } else {
     const t=K_TOPS[rndInt(0,K_TOPS.length-1)], n=rndInt(1,4); kc.top=t; kc.need={egg:2,onion:1,[t]:n};
     kc.steps=['boil','stir','pour','noodles','half:egg','cut:onion','tops','shake','serve'];
-    order=`Can I have ${n} ${FOODS[t].name}${n>1 && t!=='corn' && t!=='greens'?'s':''} in my ramen please?`;
+    order="Let's make ramen!"; kc.ask=`Can I have ${n} ${FOODS[t].name}${n>1 && t!=='corn' && t!=='greens'?'s':''} in my ramen please?`;
     $('kOrder').innerHTML=`<b>${n}</b><img src="pics/f/${t}.webp" alt="">`;
   }
   kPips(); kDraw(); kTell(order);
-  kLater(3600,()=>{ kc.busy=false; kAsk(); });
+  kLater(kind==='ramen'?1900:3600,()=>{ kc.busy=false; kAsk(); });
 }
-function kPips(){ $('kPips').innerHTML=kc.steps.map((_,i)=>`<i class="${i<kc.i?'ok':i===kc.i?'on':''}"></i>`).join(''); }
+// the topping order only comes up when it is time for toppings
+function kPips(){ $('kOrder').style.display=kc.kind==='ramen' && kStep()!=='tops'?'none':''; $('kPips').innerHTML=kc.steps.map((_,i)=>`<i class="${i<kc.i?'ok':i===kc.i?'on':''}"></i>`).join(''); }
 function kAskText(){
   const s=kStep(), a=kArg(); if(K_CUT[s]) return K_CUT[s].say;
   if(s==='lay:'+a) return `Put the ${K_FILL[a].nm} on the rice!`;
   return {nori:'Put the seaweed on the mat!', rice:'Scoop the rice onto the seaweed!', spread:'Rub the rice to spread it out!', 'stone:avo':'Pull out the big stone!',
     roll:'Push up to roll it!', plate:'Put the sushi on the plate!', serve:'Yum! Give it to me!',
     boil:'Drop the noodles in the pot!', stir:'Stir round and round!', pour:'Tip slowly to pour the soup!', wipe:'Oops! Wipe up the spill!', noodles:'Put the noodles in the bowl!',
-    tops:'Now put the toppings in!', shake:'Shake on the sesame seeds!'}[s];
+    tops:'Now put the toppings in! '+kc.ask, shake:'Shake on the sesame seeds!'}[s];
 }
 function kAsk(){ if(kc && !kc.busy) kTell(kAskText()); }
 function kNext(wait){
