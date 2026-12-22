@@ -147,20 +147,40 @@ svg.happyjump { animation:hjump .5s ease-in-out 2; }
 .mxEmpty { opacity:.75; font-size:14px; text-align:center; padding:20px; }
 
 /* paint */
-#paintBox { position:relative; width:100%; max-width:360px; aspect-ratio:5/6; background:#fff; border-radius:22px; overflow:hidden;
+#scr-paint { min-height:0; overflow:hidden; gap:5px; padding:4px max(8px, calc((100% - 900px) / 2)) calc(env(safe-area-inset-bottom) + 6px); }
+#paintBox { position:relative; width:100%; flex:1 1 0; min-height:80px; background:#fff; border-radius:18px; overflow:hidden;
   box-shadow:0 8px 24px rgba(0,0,0,.4); touch-action:none; }
 #paintCanvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
 #paintLines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 #paintLines svg { width:100%; height:100%; }
 svg.lineart * { fill:none !important; stroke:#8b7aa8 !important; stroke-width:2.6 !important; }
-#paintTools { display:flex; gap:7px; flex-wrap:wrap; justify-content:center; margin-top:8px; width:100%; }
-.swatch { width:38px; height:38px; border-radius:50%; border:3px solid rgba(255,255,255,.4); }
-.swatch.sel { border-color:#fde047; transform:scale(1.2); box-shadow:0 0 14px currentColor; }
-.toolBtn { width:42px; height:42px; border-radius:14px; border:3px solid transparent; background:rgba(255,255,255,.16); font-size:20px; color:#fff; }
+#paintPanel { width:100%; flex:0 0 auto; background:rgba(10,4,35,.45); border:1px solid rgba(255,255,255,.2); border-radius:16px; padding:4px 5px; }
+#paintPanelTop, #paintTools, #paintStickers { display:flex; gap:5px; align-items:center; width:100%; height:46px; }
+#paintPanelTop .paintDone { flex:1 1 auto; height:40px; border:none; border-radius:13px; color:#fff; font-size:13px; font-weight:900; padding:0 6px; background:linear-gradient(135deg,#4ade80,#0d9488); white-space:nowrap; }
+#paintStickers { overflow-x:auto; overflow-y:hidden; touch-action:pan-x; }
+.swatch { flex:1 1 0; min-width:0; max-width:44px; aspect-ratio:1; border-radius:50%; border:3px solid rgba(255,255,255,.4); }
+.swatch.sel { border-color:#fde047; transform:scale(1.15); box-shadow:0 0 14px currentColor; }
+.toolBtn { flex:0 0 auto; width:40px; height:40px; border-radius:13px; border:3px solid transparent; background:rgba(255,255,255,.16); font-size:19px; line-height:1; padding:0; color:#fff; }
 .toolBtn.sel { border-color:#fde047; background:rgba(253,224,71,.25); }
-#picRow { display:flex; gap:7px; width:100%; overflow-x:auto; padding:4px 2px 8px; -webkit-overflow-scrolling:touch; }
-#picRow button { flex:0 0 auto; border:none; border-radius:14px; padding:7px 12px; font-weight:900; font-size:13px; color:#fff; background:rgba(255,255,255,.14); }
+#paintStickers { display:none; }
+#paintStickers.show { display:flex; }
+#paintStickers .st { width:40px; height:40px; border-radius:12px; }
+#paintStickers .st svg { width:32px; height:32px; }
+#picRow { display:flex; gap:6px; width:100%; height:40px; flex:0 0 40px; overflow-x:auto; padding:2px; -webkit-overflow-scrolling:touch; }
+#scr-paint, #paintTools, #paintStickers, #picRow { scrollbar-width:none; }
+#scr-paint::-webkit-scrollbar, #paintTools::-webkit-scrollbar, #paintStickers::-webkit-scrollbar, #picRow::-webkit-scrollbar { display:none; }
+#picRow button { flex:0 0 auto; border:none; border-radius:12px; padding:5px 10px; font-weight:900; font-size:12px; color:#fff; background:rgba(255,255,255,.14); }
 #picRow button.sel { background:linear-gradient(135deg,#2dd4bf,#a855f7); }
+@media (min-aspect-ratio: 1/1) and (min-width:700px) {
+  #scr-paint { display:grid; grid-template-columns:minmax(0,1fr) 220px; grid-template-rows:40px minmax(0,1fr); column-gap:8px; }
+  #scr-paint:not(.active) { display:none; }
+  #picRow { grid-column:1; grid-row:1; }
+  #paintBox { grid-column:1; grid-row:2; min-height:0; align-self:stretch; }
+  #paintPanel { grid-column:2; grid-row:1 / span 2; align-self:stretch; display:flex; flex-direction:column; }
+  #paintPanelTop, #paintTools, #paintStickers { height:auto; flex-wrap:wrap; justify-content:center; gap:10px; padding:6px 0; }
+  .swatch { flex:0 0 44px; width:44px; }
+  #paintStickers { overflow-x:hidden; overflow-y:auto; touch-action:pan-y; align-content:flex-start; flex:1 1 0; min-height:0; }
+}
 
 /* dot to dot */
 #dotsPicRow { display:flex; gap:7px; width:100%; overflow-x:auto; padding:4px 2px 8px; -webkit-overflow-scrolling:touch; }
@@ -978,9 +998,11 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
       <canvas id="paintCanvas"></canvas>
       <div id="paintLines"></div>
     </div>
-    <div id="paintTools"></div>
-    <div class="stickTray" id="paintStickers"></div>
-    <button class="bigbtn green" onclick="paintDone()">✨ Finished! +3⭐</button>
+    <div id="paintPanel">
+      <div id="paintPanelTop"></div>
+      <div id="paintTools"></div>
+      <div id="paintStickers"></div>
+    </div>
   </div>
 
   <!-- FUNNY FACE -->
@@ -1225,7 +1247,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.20', APP_DATE='22 Dec 2026';
+const APP_VERSION='3.21', APP_DATE='22 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3047,13 +3069,13 @@ const PAINT_PICS = [
   {id:'butterfly', label:'Butterfly'},{id:'fish', label:'Fish'},{id:'unicorn', label:'Unicorn'},
   {id:'flower', label:'Flower'},{id:'rainbow', label:'Rainbow'},{id:'blank', label:'Free draw'},
 ];
-let pColor=PAINT_COLORS[5], pSize=14, pTool='brush', pPic='g0', pCtx=null, drawing=false, lastPt=null, rainbowHue=0, pStickerId=null;
+let pColor=PAINT_COLORS[5], pSize=14, pTool='brush', pPic='g0', pCtx=null, drawing=false, lastPt=null, rainbowHue=0, pStickerId=null, pPanel='paint';
 const PAINT_OUTFITS=['idol','gown','hoodie','hanbok','pjs','princess','witch','mermaid','barbie', ...PRINCESS_DRESSES.map(pd=>pd.id)];
 let pOutfit={};
 const stickerImgCache={};
 function getStickerImg(id){ if(!stickerImgCache[id]) stickerImgCache[id]=picImg('s',id)||svgToImg(stickerSVG(id)); return stickerImgCache[id]; }
 function startPaint(){
-  pPic='g'+S.char; pTool='brush';
+  pPic='g'+S.char; pTool='brush'; pPanel='paint'; pCtx=null;
   go('paint');
   renderPaintUI(); renderPaintStickers();
   S.owned.stickers.forEach(getStickerImg);
@@ -3064,20 +3086,19 @@ function renderPaintUI(){
   const isGirl=pPic.startsWith('g');
   $('picRow').innerHTML = PAINT_PICS.map(p=>`<button class="${pPic===p.id?'sel':''}" onclick="paintPic('${p.id}')">${p.label}</button>`).join('')
     + (isGirl && !him(parseInt(pPic.slice(1)))?`<button onclick="paintOutfit()">👗 Outfit</button>`:'');
-  $('paintTools').innerHTML =
-    PAINT_COLORS.map(c=>`<button class="swatch ${pTool==='brush'&&pColor===c?'sel':''}" style="background:${c};color:${c}" onclick="paintCol('${c}')"></button>`).join('') +
-    `<button class="toolBtn ${pTool==='rainbow'?'sel':''}" onclick="paintTool('rainbow')">🌈</button>` +
-    `<button class="toolBtn ${pTool==='sparkle'?'sel':''}" onclick="paintTool('sparkle')">✨</button>` +
-    `<button class="toolBtn ${pTool==='eraser'?'sel':''}" onclick="paintTool('eraser')">🧽</button>` +
-    `<button class="toolBtn ${pSize===7?'sel':''}" onclick="paintSize(7)" style="font-size:11px">●</button>` +
-    `<button class="toolBtn ${pSize===14?'sel':''}" onclick="paintSize(14)" style="font-size:17px">●</button>` +
-    `<button class="toolBtn ${pSize===26?'sel':''}" onclick="paintSize(26)" style="font-size:24px">●</button>` +
-    `<button class="toolBtn" onclick="paintClear()">🗑️</button>`;
+  const tb=(on,act,ico,label,css='')=>`<button class="toolBtn ${on?'sel':''}" onclick="${act}" aria-label="${label}" style="${css}">${ico}</button>`;
+  $('paintPanelTop').innerHTML = tb(pPanel==='stickers', `paintPanel('${pPanel==='paint'?'stickers':'paint'}')`, pPanel==='paint'?'⭐':'🎨', pPanel==='paint'?'Stickers':'Paints') +
+    tb(pTool==='rainbow',"paintTool('rainbow')",'🌈','Rainbow') + tb(pTool==='sparkle',"paintTool('sparkle')",'✨','Sparkle') + tb(pTool==='eraser',"paintTool('eraser')",'🧽','Rub out') +
+    tb(false,'paintSizeCycle()','●','Brush size',`font-size:${pSize===7?11:pSize===14?18:30}px`) + tb(false,'paintClear()','🗑️','Start again') +
+    '<button class="paintDone" onclick="paintDone()">Done! +3⭐</button>';
+  $('paintTools').innerHTML = PAINT_COLORS.map(c=>`<button class="swatch ${pTool==='brush'&&pColor===c?'sel':''}" style="background:${c};color:${c}" onclick="paintCol('${c}')"></button>`).join('');
+  $('paintTools').style.display=pPanel==='paint'?'flex':'none';
+  $('paintStickers').classList.toggle('show',pPanel==='stickers');
 }
 function renderPaintStickers(){
-  $('paintStickers').innerHTML = '<div style="flex:0 0 auto;align-self:center;font-weight:900;font-size:12px;padding:0 4px">Stickers:</div>' +
-    S.owned.stickers.map(id=>`<button class="st ${pTool==='sticker'&&pStickerId===id?'sel':''}" onpointerdown="paintStickerDrag(event,'${id}')">${stickerSVG(id)}</button>`).join('');
+  $('paintStickers').innerHTML = S.owned.stickers.map(id=>`<button class="st ${pStickerId===id?'sel':''}" onpointerdown="paintStickerDrag(event,'${id}')">${stickerSVG(id)}</button>`).join('');
 }
+function paintPanel(panel){ pPanel=panel; sPop(); renderPaintUI(); renderPaintStickers(); }
 function paintOutfit(){
   const gi=parseInt(pPic.slice(1));
   const owned=PAINT_OUTFITS.filter(o=>owns('outfits',o));
@@ -3090,7 +3111,7 @@ function paintStickerDrag(e, id){
     if(overRect(x,y,$('paintBox'),0)){
       const r=$('paintCanvas').getBoundingClientRect();
       stampSticker(id, x-r.left, y-r.top);
-    }
+    } else if(isTap){ const b=$('paintBox'); stampSticker(id, b.clientWidth*(.25+Math.random()*.5), b.clientHeight*(.25+Math.random()*.5)); }
   }, 46);
 }
 function stampSticker(id, x, y){
@@ -3101,8 +3122,9 @@ function stampSticker(id, x, y){
 }
 function paintPic(p){ pPic=p; sPop(); renderPaintUI(); drawLineArt(); paintClear(); }
 function paintCol(c){ pColor=c; pTool='brush'; sPop(); renderPaintUI(); renderPaintStickers(); }
-function paintTool(t){ pTool=t; sPop(); renderPaintUI(); renderPaintStickers(); }
+function paintTool(t){ pTool=t; pPanel='paint'; sPop(); renderPaintUI(); renderPaintStickers(); }
 function paintSize(s){ pSize=s; sPop(); renderPaintUI(); }
+function paintSizeCycle(){ paintSize(pSize===7?14:pSize===14?26:7); }
 function drawLineArt(){
   let html='';
   if(pPic.startsWith('g')){ const gi=parseInt(pPic.slice(1)); const of=pOutfit[gi]||S.outfits[gi].outfit;
@@ -3114,9 +3136,17 @@ function drawLineArt(){
   if(svg) svg.setAttribute('preserveAspectRatio','xMidYMid meet');
 }
 function setupCanvas(){
-  const c=$('paintCanvas'), box=$('paintBox'), r=box.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
-  c.width=r.width*dpr; c.height=r.height*dpr;
-  pCtx=c.getContext('2d'); pCtx.scale(dpr,dpr); pCtx.lineCap='round'; pCtx.lineJoin='round';
+  const c=$('paintCanvas'), box=$('paintBox'), r={width:box.clientWidth,height:box.clientHeight}, dpr=window.devicePixelRatio||1;
+  if(!r.width||!r.height) return;
+  const oldW=c.width, oldH=c.height, oldDpr=c._paintDpr||dpr;
+  const copy=pCtx&&oldW&&oldH ? document.createElement('canvas') : null;
+  if(copy){ copy.width=oldW; copy.height=oldH; copy.getContext('2d').drawImage(c,0,0); }
+  c.width=Math.round(r.width*dpr); c.height=Math.round(r.height*dpr); c._paintDpr=dpr;
+  pCtx=c.getContext('2d'); pCtx.setTransform(dpr,0,0,dpr,0,0); pCtx.lineCap='round'; pCtx.lineJoin='round';
+  if(copy){
+    const oldCssW=oldW/oldDpr, oldCssH=oldH/oldDpr, scale=Math.min(r.width/oldCssW,r.height/oldCssH);
+    pCtx.drawImage(copy,0,0,oldW,oldH,(r.width-oldCssW*scale)/2,(r.height-oldCssH*scale)/2,oldCssW*scale,oldCssH*scale);
+  }
   drawLineArt();
 }
 function canvasPt(e){
@@ -3472,7 +3502,7 @@ function pickLetter(btn,l){
    full, how many to go: the start of number bonds), and dice dots to know at a glance. */
 let countTarget, countMode;
 const DICE_DOTS={1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
-const COUNT_SAY={scatter:'Count the little demons! How many can you see?', frame:'How many are in the ten frame?', dice:'How many dots can you see?'};
+const COUNT_SAY={scatter:'Count the little demons! How many can you see?', frame:'How many demons?', dice:'How many dots can you see?'};
 function startCount(){ go('count'); nextCount(); }
 function nextCount(){
   $('feedback2').textContent='';
@@ -3485,7 +3515,7 @@ function nextCount(){
   else if(countMode==='frame') f='<div class="tenFrame">'+Array.from({length:10},(_,i)=>`<span>${i<countTarget?imp(i):''}</span>`).join('')+'</div>';
   else f='<div class="dice">'+Array.from({length:9},(_,i)=>`<i class="${DICE_DOTS[countTarget].includes(i)?'on':''}"></i>`).join('')+'</div>';
   $('countField').innerHTML=f;
-  $('countPrompt').textContent = countMode==='dice' ? 'How many dots?' : countMode==='frame' ? 'How many in the ten frame?' : 'How many little demons?';
+  $('countPrompt').textContent = countMode==='dice' ? 'How many dots?' : countMode==='frame' ? 'How many demons?' : 'How many little demons?';
   // the other answers are close by, so it takes real counting to tell them apart
   const max=countMode==='dice'?6:10, opts=new Set([countTarget]);
   while(opts.size<3){ const n=countTarget+[-2,-1,1,2][Math.floor(Math.random()*4)]; if(n>=1 && n<=max) opts.add(n); }
@@ -3643,14 +3673,13 @@ function labPick(btn,n){
   if(G.picked) return G.picked(btn,n);
   if(n===lab.ans){
     btn.classList.add('right');
-    if(lab.more) return labWin(G.moreTell());
     return G.more && Math.random()<.5 ? labMore() : labWin(G.tell());
   }
   labMiss(btn);
 }
 function labMiss(btn){
   lab.tries++; btn.classList.add('wrong'); sNo(); setTimeout(()=>btn.classList.remove('wrong'),500);
-  if(lab.tries===1) labTell('Have another look! Touch each one to count.');
+  if(lab.tries-(lab.tries0||0)===1) labTell('Have another look! Touch each one to count.');
   else labCountAll();
 }
 // count the things that are left, out loud, one at a time
@@ -3667,7 +3696,7 @@ function labTouch(el){
   lab.n++; el.insertAdjacentHTML('beforeend',`<b>${lab.n}</b>`); sPop(); say(NUM_WORDS[lab.n]);
 }
 /* "What if?" After a right answer she is sometimes asked about the same picture again:
-   the trains swap places (still five?), one block goes, or Boba gives the cookies back. */
+   the trains swap places (still five?) or one block goes. */
 function labMore(){
   const G=LABG[lab.kind]; lab.more=true; lab.busy=true; labTell(G.tell()); sDing();
   labLater(3000,()=>{ labItems('.labItem b').forEach(b=>b.remove()); lab.n=0; lab.tries0=lab.tries; $('labAns').innerHTML=''; G.more(); lab.busy=false; });
@@ -3742,30 +3771,38 @@ const LABG={
     pick(max,lo){ const a=rndInt(Math.max(3,lo),max), b=rndInt(1,Math.min(a-1,6)); return {a,b,ans:a-b}; },
     make(){
       $('labStage').innerHTML=`<div id="labBoba">${sadImp('#4ade80')}</div><div id="labPlate">${Array.from({length:lab.a},()=>`<div class="labItem labNudge">${COOKIE_SVG}</div>`).join('')}</div>`;
-      $('labEq').innerHTML=`${lab.a}<span class="op">−</span>${lab.b}`; lab.fed=0;
+      lab.fed=0; labItems('.labItem').forEach(c=>c.classList.remove('labNudge')); labChoices(lab.a,1,lab.max+2);
       labItems('.labItem').forEach(el=>{
-        labDrag(el,()=>lab && !lab.done && lab.step===0 && lab.fed<lab.b && !el.classList.contains('eaten'),(x,y,tap)=>{ if(tap || overRect(x,y,$('labBoba'),30)) LABG.munch.feed(el); });
-        el.addEventListener('click',()=>{ if(lab && lab.step===1 && !lab.busy) labTouch(el); });
+        labDrag(el,()=>lab && !lab.done && lab.step===1 && lab.fed<lab.b && !el.classList.contains('eaten'),(x,y,tap)=>{ if(tap || overRect(x,y,$('labBoba'),30)) LABG.munch.feed(el); });
+        el.addEventListener('click',()=>{ if(lab && lab.step!==1 && !lab.busy) labTouch(el); });
+      });
+    },
+    // step 0: how many are there? step 1: drag some to Boba, step 2: how many are left?
+    picked(btn,n){
+      if(lab.step===1) return;
+      if(n!==(lab.step ? lab.ans : lab.a)) return labMiss(btn);
+      btn.classList.add('right');
+      if(lab.step) return labWin(this.tell());
+      lab.busy=true; sDing(); labTell(`Yes! ${capFirst(plural(lab.a,'cookie'))}!`); $('labEq').textContent=lab.a;
+      labLater(2000,()=>{
+        labItems('.labItem b').forEach(b=>b.remove()); lab.n=0; lab.tries0=lab.tries; lab.step=1; lab.busy=false; $('labAns').innerHTML='';
+        labItems('.labItem').forEach(c=>c.classList.add('labNudge'));
+        $('labEq').innerHTML=`${lab.a}<span class="op">−</span>${lab.b}`; labSpeak();
       });
     },
     feed(el){
-      if(lab.step || lab.fed>=lab.b || el.classList.contains('eaten')) return;
+      if(lab.step!==1 || lab.fed>=lab.b || el.classList.contains('eaten')) return;
       el.classList.add('eaten'); lab.fed++; sMunch(); say(NUM_WORDS[lab.fed]);
       const m=$('labBoba'); m.classList.remove('chomp'); void m.offsetWidth; m.classList.add('chomp');
       if(lab.fed===lab.b){
         m.innerHTML=impSVG('#4ade80');
         labItems('.labItem').forEach(c=>c.classList.remove('labNudge'));
-        labLater(1000,()=>{ lab.step=1; labEq(lab.a,'−',lab.b,'?'); labChoices(lab.ans,0,lab.max); labSpeak(); });
+        labLater(1000,()=>{ lab.step=2; labEq(lab.a,'−',lab.b,'?'); labChoices(lab.ans,0,lab.max); labSpeak(); });
       }
     },
-    more(){
-      labItems('.labItem.eaten').forEach(c=>c.classList.remove('eaten')); lab.left=lab.ans; lab.ans=lab.a; sPop();
-      labEq(lab.left,'+',lab.b,'?'); labChoices(lab.ans,1,lab.max+2); labTell(LABG.munch.ask());
-    },
-    moreTell(){ labEq(lab.left,'+',lab.b,lab.ans,true); return sumTell({a:lab.left,b:lab.b,ans:lab.ans}); },
-    ask:()=>lab.more ? 'Boba gives them back! How many cookies now?' : lab.step ? 'How many cookies are left?' : `Feed Boba ${plural(lab.b,'cookie')}!`,
+    ask:()=>lab.step===0 ? 'How many cookies do we have?' : lab.step===2 ? 'How many do we have left?' : `Feed Boba ${plural(lab.b,'cookie')}!`,
     hint(){
-      if(lab.step) return labCountAll();
+      if(lab.step!==1) return labCountAll();
       const els=labCountable(); if(els.length && lab.fed<lab.b) LABG.munch.feed(els[els.length-1]);
     },
     tell(){ labEq(lab.a,'−',lab.b,lab.ans,true); return sumTell({minus:true,a:lab.a,b:lab.b,ans:lab.ans}); }
@@ -3917,7 +3954,6 @@ const LABG={
     show(){
       const d=lab.r-lab.a; $('labBeam').style.transform=`rotate(${Math.max(-12,Math.min(12,d*4))}deg)`;
       labItems('.labCnt.r')[0].textContent=lab.r; $('labStage').classList.toggle('level',!d);
-      const c=lab.r-lab.r0; $('labEq').innerHTML=c ? `${lab.r0}<span class="op">${c>0?'+':'−'}</span>${Math.abs(c)}<span class="op">=</span><span class="${d?'q':'ok'}">${lab.r}</span>` : `${lab.r}`;
     },
     step(d){
       if(!lab || lab.done || lab.r+d<0 || lab.r+d>lab.max+2) return;
@@ -3926,7 +3962,7 @@ const LABG={
       sPop(); this.show(); say(NUM_WORDS[lab.r]);
       if(now>before){ lab.tries++; if(lab.tries%2===0) labLater(600,()=>{ if(lab.r!==lab.a && !lab.done) this.hint(); }); }
       const turn=lab.turn=(lab.turn||0)+1;
-      if(!now) labLater(900,()=>{ if(lab.turn===turn && !lab.done) labWin(`${capFirst(NUM_WORDS[lab.a])} is the same as ${NUM_WORDS[lab.a]}!`); });
+      if(!now) labLater(900,()=>{ if(lab.turn===turn && !lab.done) labWin(`There's ${NUM_WORDS[lab.a]} on each side now and it balances!`); });
     },
     ask:()=>'Make both sides the same!',
     hint(){ if(lab.r!==lab.a) labTell(lab.r>lab.a ? 'Too heavy! Take some off.' : 'Too light! Add some more.'); }
