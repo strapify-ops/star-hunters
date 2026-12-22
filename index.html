@@ -1128,7 +1128,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.17', APP_DATE='22 Dec 2026';
+const APP_VERSION='3.18', APP_DATE='22 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3428,7 +3428,7 @@ function nextSum(){
   $('sumField').innerHTML= sum.minus ? `<div class="sumBox">${imps(sum.a,0,0)}</div>`
     : `<div class="sumBox">${imps(sum.a,0,0)}</div><span class="sumOp">+</span><div class="sumBox">${imps(sum.b,2,sum.a)}</div>`;
   const opts=new Set([sum.ans]);
-  while(opts.size<3){ const n=sum.ans+[-2,-1,1,2][Math.floor(Math.random()*4)]; if(n>=0 && n<=10) opts.add(n); }
+  while(opts.size<6){ const n=sum.ans+rndInt(-5,5); if(n>=0 && n<=10) opts.add(n); }   // six, so guessing is hard
   $('sumGrid').innerHTML=shuffle([...opts]).map(n=>`<button class="tile" style="font-size:40px" onclick="pickSum(this,${n})">${n}</button>`).join('');
   $('sumFeedback').textContent='';
   sumSay();
