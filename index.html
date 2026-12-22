@@ -771,6 +771,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 #labHub { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; width:100%; max-width:440px; margin-top:8px; }
 .labCard { position:relative; border:1px solid var(--line); border-radius:24px; padding:12px 8px 10px; font-size:17px; font-weight:900; color:#fff; background:var(--glass2);
   display:flex; flex-direction:column; align-items:center; gap:6px; box-shadow:0 8px 18px -10px rgba(0,0,0,.6); transition:transform .12s; white-space:nowrap; }
+.labCard.mix { grid-column:span 2; flex-direction:row; justify-content:center; font-size:21px; padding:6px; } .labCard.mix svg { height:50px; }
 .labCard:active { transform:scale(.95); }
 .labCard svg { width:74px; height:62px; }
 .labCard .lv { font-size:14px; letter-spacing:2px; color:#fde047; line-height:1; }
@@ -806,6 +807,14 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 #labPlate { left:8px; right:8px; bottom:10px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; border-radius:26px; background:rgba(255,255,255,.12); }
 #labPlate .labItem { width:46px; height:46px; }
 .labItem.eaten svg { display:none; } .labItem.eaten { border:3px dashed rgba(255,255,255,.4); border-radius:50%; }
+/* fair share */
+.labFriend { top:70px; width:66px; height:66px; margin-left:-33px; } .labFriend svg { width:100%; height:100%; }
+.labPlateS { top:142px; width:96px; height:78px; margin-left:-48px; border-radius:20px; background:rgba(255,255,255,.12); }
+.labShareN { top:220px; width:80px; margin-left:-40px; text-align:center; font-size:26px; font-weight:900; line-height:1.2; color:#fde047; }
+#labStage .labShare { position:absolute; width:42px; height:42px; margin:-21px 0 0 -21px; transition:left .3s, top .3s, width .2s, height .2s, margin .2s; }
+#labStage .labShare.small { width:26px; height:26px; margin:-13px 0 0 -13px; } #labStage .labShare.labDragging { transition:none; }
+.labShare.small::after { content:''; position:absolute; inset:-5px -1px; } .labShare.half svg { clip-path:inset(0 50% 0 0); } .labShare.half.flip svg { clip-path:inset(0 0 0 50%); }
+.labTrain .labItem.eaten { border:0; visibility:hidden; }
 /* rocket */
 #labRocket { left:50%; top:8px; transform:translateX(-50%); transition:transform 1.3s cubic-bezier(.6,-.2,.9,.4); display:flex; flex-direction:column; align-items:center; }
 #labRocket .nose { width:72%; height:46px; border-radius:50% 50% 0 0 / 100% 100% 0 0; background:linear-gradient(90deg,#ec4899,#f9a8d4 45%,#db2777); }
@@ -834,7 +843,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 .labCnt { top:206px; font-size:34px; font-weight:900; width:64px; text-align:center; } .labCnt.l { left:10%; } .labCnt.r { right:10%; }
 #labStage.level #labBeam { background:linear-gradient(#bbf7d0,#22c55e); }
 #labPlay.noAns #labAns { display:none; }
-@media (max-height:640px){ #scr-lab.inLab h2 { display:none; } #labStage { height:236px; } #labTalk { min-height:56px; } #labEq { font-size:36px; min-height:40px; } }
+@media (max-height:640px){ .labShareN { top:206px; } .labPlateS { height:66px; } .labCard svg { height:50px; } #scr-lab.inLab h2 { display:none; } #labStage { height:236px; } #labTalk { min-height:56px; } #labEq { font-size:36px; min-height:40px; } }
 @media (prefers-reduced-motion: reduce){ .labNudge { animation:none; outline:3px solid #fde047; border-radius:12px; } }
 </style>
 </head>
@@ -1216,7 +1225,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.19', APP_DATE='22 Dec 2026';
+const APP_VERSION='3.20', APP_DATE='22 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3562,23 +3571,25 @@ function pickSum(btn,n){
 }
 
 /* ================= NUMBER LAB =================
-   Five hands-on games: she moves things and sees what happens to the number, instead of
+   Six hands-on games: she moves things and sees what happens to the number, instead of
    answering a written sum. join = putting together, munch = taking away, bond = how many more,
-   hop = number line, bal = both sides the same.
+   share = the same for everyone, hop = number line, bal = both sides the same.
    Each game finds its own level: 3 right first go in a row goes up, 2 missed in a row goes down.
    A wrong answer shows what it would do or asks for another look; the second one counts it together. */
-const LAB_KINDS=['join','munch','bond','hop','bal'];
-const LAB_NAMES={join:'Block Train', munch:'Cookie Munch', bond:'Fill the Rocket', hop:'Planet Hop', bal:'Balance It'};
+const LAB_KINDS=['join','munch','share','bond','hop','bal'];
+const LAB_NAMES={join:'Block Train', munch:'Cookie Munch', share:'Fair Share', bond:'Fill the Rocket', hop:'Planet Hop', bal:'Balance It'};
 const LAB_MAX=[5,7,10,12];                                   // biggest number at each level
 const labTop=()=>Date.now()>=new Date(2027,4,1) ? 4 : 3;     // past ten opens in May 2027
 const cubeSVG=c=>`<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="${c}" stroke="rgba(0,0,0,.28)" stroke-width="2"/><rect x="6" y="5" width="28" height="9" rx="4.5" fill="#fff" opacity=".35"/><circle cx="20" cy="24" r="7" fill="#fff" opacity=".2"/></svg>`;
 const COOKIE_SVG=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#d99a4e" stroke="#a86a2a" stroke-width="2"/><circle cx="13" cy="14" r="3" fill="#5b3216"/><circle cx="25" cy="11" r="2.6" fill="#5b3216"/><circle cx="28" cy="22" r="3.2" fill="#5b3216"/><circle cx="17" cy="25" r="2.8" fill="#5b3216"/><circle cx="10" cy="22" r="2" fill="#5b3216"/><circle cx="23" cy="31" r="2.4" fill="#5b3216"/></svg>`;
 const LAB_COLS=['#a855f7','#fb923c'];
 const PLANET_COLS=['#f472b6','#38bdf8','#fb923c','#a78bfa','#34d399','#f87171'];
+const sadImp=c=>impSVG(c).replace('M22 39 Q30 46 38 39','M22 43 Q30 36 38 43').replace(/<path d="M(24|36) 39[^>]*>/g,'');
 const sq=(x,y,c)=>`<rect x="${x}" y="${y}" width="17" height="17" rx="4" fill="${c}"/>`;
 const LAB_ICONS={
   join:`<svg viewBox="0 0 80 66">${sq(4,24,'#a855f7')}${sq(22,24,'#a855f7')}${sq(40,24,'#fb923c')}${sq(58,24,'#fb923c')}</svg>`,
   munch:`<svg viewBox="0 0 80 66"><g transform="translate(-2 4)">${impSVG('#4ade80').replace('<svg ','<svg width="54" height="54" ')}</g><g transform="translate(48 22)">${COOKIE_SVG.replace('<svg ','<svg width="30" height="30" ')}</g></svg>`,
+  share:`<svg viewBox="0 0 80 66"><g transform="translate(0 28)">${impSVG('#4ade80').replace('<svg ','<svg width="36" height="36" ')}</g><g transform="translate(44 28)">${impSVG('#38bdf8').replace('<svg ','<svg width="36" height="36" ')}</g>${[8,50].map(x=>`<g transform="translate(${x} 2)">${COOKIE_SVG.replace('<svg ','<svg width="22" height="22" ')}</g>`).join('')}</svg>`,
   bond:`<svg viewBox="0 0 80 66"><path d="M40 2 Q58 18 55 48 H25 Q22 18 40 2 Z" fill="#e2e8f0"/><path d="M40 2 Q50 10 53 20 H27 Q30 10 40 2 Z" fill="#f472b6"/><circle cx="40" cy="32" r="8" fill="#312e81"/><path d="M25 36 L14 52 H26 Z M55 36 L66 52 H54 Z" fill="#f472b6"/><path d="M32 49 H48 L40 65 Z" fill="#fbbf24"/></svg>`,
   hop:`<svg viewBox="0 0 80 66"><path d="M14 36 Q27 4 40 36 Q53 4 66 36" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/><circle cx="14" cy="48" r="11" fill="#f472b6"/><circle cx="40" cy="48" r="11" fill="#38bdf8"/><circle cx="66" cy="48" r="11" fill="#34d399"/></svg>`,
   bal:`<svg viewBox="0 0 80 66"><rect x="4" y="34" width="72" height="6" rx="3" fill="#fbbf24"/><path d="M40 38 L54 64 H26 Z" fill="#8b5cf6"/>${sq(8,16,'#a855f7')}${sq(55,16,'#fb923c')}</svg>`,
@@ -3603,7 +3614,7 @@ function labHub(){
 function labStart(k){
   sPop(); labMix=k==='mix'; $('scr-lab').classList.add('inLab');
   $('labGirl').innerHTML=girlSVG(girlCfg(S.char));
-  labNext(labMix ? LAB_KINDS[rndInt(0,4)] : k);
+  labNext(labMix ? LAB_KINDS[rndInt(0,5)] : k);
 }
 function labNext(kind){
   ++labGen;
@@ -3612,7 +3623,7 @@ function labNext(kind){
   do{ p=LABG[kind].pick(max,floor); }while(JSON.stringify(p)===labLast[kind] && ++tries<20);
   labLast[kind]=JSON.stringify(p);
   lab={kind,max,...p,step:0,n:0,tries:0,helped:false,done:false,busy:false};
-  $('labPlay').classList.toggle('noAns',kind==='hop');
+  $('labPlay').classList.toggle('noAns',kind==='hop'||kind==='share');
   $('labStage').className=''; $('labStage').innerHTML=''; $('labEq').innerHTML=''; $('labAns').innerHTML='';
   LABG[kind].make();
   labSpeak();
@@ -3630,7 +3641,11 @@ function labPick(btn,n){
   if(!lab || lab.done || lab.busy) return;
   const G=LABG[lab.kind];
   if(G.picked) return G.picked(btn,n);
-  if(n===lab.ans){ btn.classList.add('right'); return labWin(G.tell()); }
+  if(n===lab.ans){
+    btn.classList.add('right');
+    if(lab.more) return labWin(G.moreTell());
+    return G.more && Math.random()<.5 ? labMore() : labWin(G.tell());
+  }
   labMiss(btn);
 }
 function labMiss(btn){
@@ -3651,6 +3666,21 @@ function labTouch(el){
   if(lab.done || el.querySelector('b') || el.classList.contains('eaten')) return;
   lab.n++; el.insertAdjacentHTML('beforeend',`<b>${lab.n}</b>`); sPop(); say(NUM_WORDS[lab.n]);
 }
+/* "What if?" After a right answer she is sometimes asked about the same picture again:
+   the trains swap places (still five?), one block goes, or Boba gives the cookies back. */
+function labMore(){
+  const G=LABG[lab.kind]; lab.more=true; lab.busy=true; labTell(G.tell()); sDing();
+  labLater(3000,()=>{ labItems('.labItem b').forEach(b=>b.remove()); lab.n=0; lab.tries0=lab.tries; $('labAns').innerHTML=''; G.more(); lab.busy=false; });
+}
+function labYesNo(){
+  $('labAns').innerHTML=[['Yes',true,'#4ade80','✓'],['No',false,'#f87171','✗']].map(([t,v,c,m])=>`<button class="tile wide" onclick="labYes(this,${v})"><span style="color:${c}">${m}</span>${t}</button>`).join('');
+}
+function labYes(btn,v){
+  if(!lab || lab.done || lab.busy) return;
+  if(v!==lab.yes){ lab.tries++; btn.classList.add('wrong'); sNo(); setTimeout(()=>btn.classList.remove('wrong'),500); return labCountAll(); }
+  btn.classList.add('right'); $('labEq').querySelector('.q').outerHTML=`<span class="ok">${lab.ans}</span>`;
+  labWin(v ? `Yes! Still ${NUM_WORDS[lab.ans]}!` : `No! Now there ${lab.ans===1?'is':'are'} ${NUM_WORDS[lab.ans]}!`);
+}
 function labWin(text){
   const st=labSt(lab.kind), kind=lab.kind, clean=!lab.tries && !lab.helped; let up=false;
   lab.done=true; sWin(); confettiBurst(); st.won++;
@@ -3658,7 +3688,7 @@ function labWin(text){
   else { st.run=0; if(++st.miss>=2){ st.miss=0; if(st.lv>1) st.lv--; } }
   const t=text+(up?' Bigger numbers now!':'');
   labTell(t); addStars(up?3:1); addReadCredit(); save();
-  labLater(up?5600:3800,()=>labNext(labMix ? LAB_KINDS[(LAB_KINDS.indexOf(kind)+1)%5] : kind));
+  labLater(up?5600:3800,()=>labNext(labMix ? LAB_KINDS[(LAB_KINDS.indexOf(kind)+1)%6] : kind));
 }
 /* Drag el around; drop(x,y,tap) returns true when it landed somewhere good, otherwise it springs back. */
 function labDrag(el,can,drop){
@@ -3697,7 +3727,13 @@ const LABG={
       const B=$('labB'); B.classList.remove('labNudge'); B.style.left=lab.snapTo[0]+'px'; B.style.top=lab.snapTo[1]+'px'; sDing();
       labLater(450,()=>{ lab.step=1; labEq(lab.a,'+',lab.b,'?'); labChoices(lab.ans,1,lab.max+2); labSpeak(); });
     },
-    ask:()=>lab.step ? 'How many blocks altogether?' : 'Push the blocks together!',
+    more(){
+      const A=$('labA'), B=$('labB'), x=lab.snapTo[0]-A.offsetWidth; lab.yes=Math.random()<.55;
+      if(lab.yes){ B.style.left=x+'px'; A.style.left=(x+B.offsetWidth)+'px'; labEq(lab.b,'+',lab.a,'?'); }
+      else { const c=[...B.querySelectorAll('.labItem')].pop(); c.classList.add('eaten'); labEq(lab.ans,'−',1,'?'); $('labB').querySelector('.labTag').textContent=lab.b-1||''; lab.was=lab.ans--; }
+      sPop(); labYesNo(); labTell(LABG.join.ask());
+    },
+    ask:()=>lab.more ? `${lab.yes?'I swapped them!':'One went away!'} Is it still ${NUM_WORDS[lab.yes?lab.ans:lab.was]}?` : lab.step ? 'How many blocks altogether?' : 'Push the blocks together!',
     hint(){ lab.step ? labCountAll() : LABG.join.snap(); },
     tell(){ labEq(lab.a,'+',lab.b,lab.ans,true); return sumTell({a:lab.a,b:lab.b,ans:lab.ans}); }
   },
@@ -3705,7 +3741,7 @@ const LABG={
   munch:{
     pick(max,lo){ const a=rndInt(Math.max(3,lo),max), b=rndInt(1,Math.min(a-1,6)); return {a,b,ans:a-b}; },
     make(){
-      $('labStage').innerHTML=`<div id="labBoba">${impSVG('#4ade80')}</div><div id="labPlate">${Array.from({length:lab.a},()=>`<div class="labItem labNudge">${COOKIE_SVG}</div>`).join('')}</div>`;
+      $('labStage').innerHTML=`<div id="labBoba">${sadImp('#4ade80')}</div><div id="labPlate">${Array.from({length:lab.a},()=>`<div class="labItem labNudge">${COOKIE_SVG}</div>`).join('')}</div>`;
       $('labEq').innerHTML=`${lab.a}<span class="op">−</span>${lab.b}`; lab.fed=0;
       labItems('.labItem').forEach(el=>{
         labDrag(el,()=>lab && !lab.done && lab.step===0 && lab.fed<lab.b && !el.classList.contains('eaten'),(x,y,tap)=>{ if(tap || overRect(x,y,$('labBoba'),30)) LABG.munch.feed(el); });
@@ -3717,16 +3753,89 @@ const LABG={
       el.classList.add('eaten'); lab.fed++; sMunch(); say(NUM_WORDS[lab.fed]);
       const m=$('labBoba'); m.classList.remove('chomp'); void m.offsetWidth; m.classList.add('chomp');
       if(lab.fed===lab.b){
+        m.innerHTML=impSVG('#4ade80');
         labItems('.labItem').forEach(c=>c.classList.remove('labNudge'));
         labLater(1000,()=>{ lab.step=1; labEq(lab.a,'−',lab.b,'?'); labChoices(lab.ans,0,lab.max); labSpeak(); });
       }
     },
-    ask:()=>lab.step ? 'How many cookies are left?' : `Feed Boba ${plural(lab.b,'cookie')}!`,
+    more(){
+      labItems('.labItem.eaten').forEach(c=>c.classList.remove('eaten')); lab.left=lab.ans; lab.ans=lab.a; sPop();
+      labEq(lab.left,'+',lab.b,'?'); labChoices(lab.ans,1,lab.max+2); labTell(LABG.munch.ask());
+    },
+    moreTell(){ labEq(lab.left,'+',lab.b,lab.ans,true); return sumTell({a:lab.left,b:lab.b,ans:lab.ans}); },
+    ask:()=>lab.more ? 'Boba gives them back! How many cookies now?' : lab.step ? 'How many cookies are left?' : `Feed Boba ${plural(lab.b,'cookie')}!`,
     hint(){
       if(lab.step) return labCountAll();
       const els=labCountable(); if(els.length && lab.fed<lab.b) LABG.munch.feed(els[els.length-1]);
     },
     tell(){ labEq(lab.a,'−',lab.b,lab.ans,true); return sumTell({minus:true,a:lab.a,b:lab.b,ans:lab.ans}); }
+  },
+  /* fair shares: hand the cookies out so every friend has the same; an odd one gets cut in half */
+  share:{
+    pick(max){
+      const o=max===5?[[2,2],[2,4],[3,3]]:max===7?[[2,4],[2,6],[3,3],[3,6]]:[[2,3],[2,5],[2,8],[3,6],[3,9]];
+      const [f,a]=o[rndInt(0,o.length-1)]; return {f,a,ans:a/f};
+    },
+    make(){
+      const cols=['#4ade80','#38bdf8','#f472b6'];
+      $('labStage').innerHTML=Array.from({length:lab.f},(_,i)=>`<div class="labFriend" style="left:${this.fx(i)}px" data-c="${cols[i]}"></div><div class="labPlateS" style="left:${this.fx(i)}px"></div><div class="labShareN" style="left:${this.fx(i)}px"></div>`).join('');
+      lab.items=[]; lab.turn=0; for(let i=0;i<lab.a;i++) this.add(-1,false);
+      this.show();
+    },
+    fx(i){ return $('labStage').clientWidth*(i+.5)/lab.f; },
+    add(at,half){
+      const el=document.createElement('div'); el.className='labItem labShare'+(half?' half':''); el.innerHTML=COOKIE_SVG; $('labStage').appendChild(el);
+      const it={el,at,half}; lab.items.push(it);
+      labDrag(el,()=>lab && lab.kind==='share' && !lab.done && !lab.busy,(x,y,tap)=>{
+        if(tap){
+          if(it.at>=0) it.at=-1;                                       // tap one on a plate: it goes back
+          else if(lab.step===1 && !it.half) return this.cut(it);
+          else it.at=lab.turn++%lab.f;                                 // tap one on top: deal it to the next friend
+        } else {
+          const r=$('labStage').getBoundingClientRect();
+          it.at=y-r.top<72 ? -1 : Math.max(0,Math.min(lab.f-1,Math.floor((x-r.left)/r.width*lab.f)));
+        }
+        sPop(); this.show(); this.check();
+      });
+    },
+    has(i){ return lab.items.reduce((n,t)=>n+(t.at===i?(t.half?.5:1):0),0); },
+    txt(n){ return (Math.floor(n)||(n%1?'':0))+(n%1?'½':''); },
+    show(){
+      const place=(list,cx,y,w,per)=>list.forEach((t,k)=>{ const row=Math.floor(k/per), n=Math.min(per,list.length-row*per); t.el.style.left=(cx+(k%per-(n-1)/2)*w)+'px'; t.el.style.top=(y+row*28)+'px'; t.el.classList.toggle('small',t.at>=0); });
+      const W=$('labStage').clientWidth, top=lab.items.filter(t=>t.at<0); place(top,W/2,34,Math.min(46,(W-20)/Math.max(1,top.length)),12);
+      for(let i=0;i<lab.f;i++){
+        place(lab.items.filter(t=>t.at===i),this.fx(i),162,28,3);
+        const n=this.has(i); labItems('.labShareN')[i].textContent=n?this.txt(n):'';
+        const f=labItems('.labFriend')[i]; f.innerHTML=n?impSVG(f.dataset.c):sadImp(f.dataset.c);
+      }
+      $('labEq').textContent=lab.done?'':lab.a;
+    },
+    even(){ const h=Array.from({length:lab.f},(_,i)=>this.has(i)); return h.every(x=>x===h[0]) && h[0]>0; },
+    check(){
+      const top=lab.items.filter(t=>t.at<0), turn=lab.chk=(lab.chk||0)+1, now=f=>labLater(700,()=>{ if(lab.chk===turn && !lab.done) f(); });
+      if(lab.step===1 && top.length!==1 && !lab.items.some(t=>t.half)) lab.step=0;
+      if(!top.length && this.even()) return now(()=>{
+        const n=this.has(0), w=Math.floor(n); lab.done=true; this.show();
+        $('labEq').innerHTML=`${lab.a}<span class="op">=</span>`+Array(lab.f).fill(`<span class="ok">${this.txt(n)}</span>`).join('<span class="op">+</span>');
+        labWin(`Everyone has ${n%1?NUM_WORDS[w]+' and a half cookies':plural(w,'cookie')}! That is fair!`);
+      });
+      if(!top.length) return now(()=>{ lab.tries++; sNo(); labTell('Is that fair? Someone has more!'); });
+      if(top.length===1 && !top[0].half && lab.f===2 && lab.a%2 && this.even()) now(()=>{ lab.step=1; top[0].el.classList.add('labNudge'); this.sayAsk(); });
+    },
+    sayAsk(){ labTell(this.ask()); },
+    cut(it){
+      it.el.remove(); lab.items.splice(lab.items.indexOf(it),1); this.add(-1,true); this.add(-1,true);
+      lab.items[lab.items.length-1].el.classList.add('flip'); lab.step=2; sZap(); this.show(); labTell('Two halves! Now share them.');
+    },
+    ask:()=>lab.step===1 ? 'One left over! Tap it to cut it in half!' : lab.step===2 ? 'Two halves! Now share them.' : 'Give everyone the same!',
+    hint(){
+      const top=lab.items.filter(t=>t.at<0), ids=Array.from({length:lab.f},(_,i)=>i), least=ids.reduce((m,i)=>this.has(i)<this.has(m)?i:m,0), most=ids.reduce((m,i)=>this.has(i)>this.has(m)?i:m,0);
+      if(lab.step===1 && top.length===1) return this.cut(top[0]);
+      labTell(top.length ? 'Give one to each friend, then go around again.' : 'Move one to the friend who has less.');
+      const it=top[0] || lab.items.find(t=>t.at===most);
+      if(top.length) it.at=least; else it.at=lab.a%2 && lab.f===2 && !lab.items.some(t=>t.half) ? -1 : least;
+      this.show(); this.check();
+    }
   },
   /* how many more: the number picked really gets in, so too few and too many can be seen */
   bond:{
