@@ -742,6 +742,20 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 .letSet.cur { background:rgba(255,209,102,.25); border-color:var(--gold); }
 #letGrid .tile div { font-size:38px !important; line-height:1.1; }
 
+/* plus & minus */
+#sumLine { font-size:58px; font-weight:900; text-align:center; line-height:1.15; white-space:nowrap; }
+#sumLine .op { color:#fde047; margin:0 10px; } #sumLine .q { color:#f472b6; } #sumLine .q.ok { color:#4ade80; }
+#sumField { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:150px; margin:6px 0; }
+.sumBox { flex:0 1 auto; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:10px; border-radius:22px; background:var(--glass); border:1px solid var(--line); }
+.sumOp { font-size:34px; font-weight:900; color:#fde047; }
+.sumImp { position:relative; width:50px; height:50px; cursor:pointer; }
+.sumImp svg { width:100%; height:100%; display:block; }
+.sumImp.gone { cursor:default; } .sumImp.gone svg { opacity:.22; filter:grayscale(1); transition:opacity .5s, filter .5s; }
+.sumImp.gone::after { content:'✕'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; color:#f87171; }
+.sumImp b { position:absolute; right:-5px; top:-5px; width:24px; height:24px; border-radius:50%; background:#ec4899; color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; animation:popin .3s; }
+#sumFeedback { font-size:18px; font-weight:900; text-align:center; min-height:28px; margin-top:8px; color:#fde047; }
+.sumBtns { display:flex; gap:10px; justify-content:center; width:100%; }
+
 /* counting: ten frame and dice */
 .tenFrame { display:inline-grid; grid-template-columns:repeat(5,52px); grid-template-rows:repeat(2,52px); gap:4px; padding:6px; border-radius:18px; background:rgba(255,255,255,.92); }
 .tenFrame span { border:2px solid #c4b5fd; border-radius:10px; display:flex; align-items:center; justify-content:center; }
@@ -777,6 +791,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
       <button class="mcard c9 isNew" data-learn onclick="startSound('rhyme')"><span class="mi">🎵</span>Rhyme Time</button>
       <button class="mcard c2" data-learn onclick="startLetters()"><span class="mi">🔤</span>Letter Zap</button>
       <button class="mcard c5" data-learn onclick="startCount()"><span class="mi">🔢</span>Counting</button>
+      <button class="mcard c6 isNew" data-learn onclick="startSums()"><span class="mi">➕</span>Plus &amp; Minus</button>
       <button class="mcard c4" data-learn onclick="startDots()"><span class="mi">🔘</span>Dot to Dot</button>
       <button class="mcard c3" data-learn onclick="startPhone()"><span class="mi">📱</span>Phone Call</button>
       <button class="mcard c4 isNew" data-fun onclick="gateGame(()=>startSnake())"><span class="mi">🐍</span>Star Snake</button>
@@ -941,6 +956,19 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
     <div id="feedback2"></div>
   </div>
 
+  <!-- PLUS & MINUS -->
+  <div class="screen" id="scr-sums">
+    <h2>➕ Plus &amp; Minus</h2>
+    <div id="sumLine"></div>
+    <div id="sumField"></div>
+    <div class="grid" id="sumGrid"></div>
+    <div id="sumFeedback"></div>
+    <div class="sumBtns">
+      <button class="bigbtn" onclick="sumSay()">🔊 Say it</button>
+      <button class="bigbtn gold" onclick="sumHint()">💡 Hint</button>
+    </div>
+  </div>
+
   <!-- DOT TO DOT -->
   <div class="screen" id="scr-dots">
     <h2>🔘 Dot to Dot</h2>
@@ -1099,7 +1127,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.15', APP_DATE='20 Dec 2026';
+const APP_VERSION='3.16', APP_DATE='22 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3372,6 +3400,69 @@ function pickCount(btn,n){
     const d=document.querySelector('#countField .dice'); if(d) d.classList.add('zap');
     $('feedback2').textContent=cheer()+' '+(countMode==='dice' ? n+' dots!' : n+' demons zapped! ⚡'); addStars(1); addReadCredit(); setTimeout(nextCount,1900);
   } else { btn.classList.add('wrong'); sNo(); say(countMode==='dice' ? 'Have another look!' : 'Try counting again! Point to each demon!'); setTimeout(()=>btn.classList.remove('wrong'),500); }
+}
+
+/* ================= PLUS & MINUS =================
+   Little sums with demons to count. Starts with adding up to 5, then mixes in taking away,
+   then goes up to 10 (S.sumWins = sums right first go). The answer only shows once it is picked. */
+const NUM_WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+let sum=null, sumGen=0;
+const capFirst=t=>t[0].toUpperCase()+t.slice(1);
+const sumAsk=q=>`What is ${NUM_WORDS[q.a]} ${q.minus?'take away':'plus'} ${NUM_WORDS[q.b]}?`;
+const sumTell=q=>`${capFirst(NUM_WORDS[q.a])} ${q.minus?'take away':'plus'} ${NUM_WORDS[q.b]} ${q.minus?'leaves':'makes'} ${NUM_WORDS[q.ans]}!`;
+const sumOn=g=>g===sumGen && $('scr-sums').classList.contains('active');
+const rndInt=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+function startSums(){ sum=null; go('sums'); nextSum(); }
+function nextSum(){
+  const g=++sumGen, wins=S.sumWins||0, max=wins<10?5:10, last=sum;
+  do{
+    const minus=wins>=3 && Math.random()<.5;
+    const big=rndInt(2,max), b=rndInt(1,big-1);   // big = the total (plus) or what we start with (minus)
+    sum=minus ? {minus,a:big,b,ans:big-b} : {minus,a:big-b,b,ans:big};
+  }while(last && last.minus===sum.minus && last.a===sum.a && last.b===sum.b);
+  sum.done=false; sum.missed=false; sum.n=0;
+  const imps=(n,col,from)=>Array.from({length:n},(_,i)=>`<span class="sumImp" data-i="${from+i}" onclick="sumCount(this)">${impSVG(IMP_COLS[col])}</span>`).join('');
+  $('sumLine').innerHTML=`${sum.a}<span class="op">${sum.minus?'−':'+'}</span>${sum.b}<span class="op">=</span><span class="q" id="sumQ">?</span>`;
+  $('sumField').innerHTML= sum.minus ? `<div class="sumBox">${imps(sum.a,0,0)}</div>`
+    : `<div class="sumBox">${imps(sum.a,0,0)}</div><span class="sumOp">+</span><div class="sumBox">${imps(sum.b,2,sum.a)}</div>`;
+  const opts=new Set([sum.ans]);
+  while(opts.size<3){ const n=sum.ans+[-2,-1,1,2][Math.floor(Math.random()*4)]; if(n>=0 && n<=10) opts.add(n); }
+  $('sumGrid').innerHTML=shuffle([...opts]).map(n=>`<button class="tile" style="font-size:40px" onclick="pickSum(this,${n})">${n}</button>`).join('');
+  $('sumFeedback').textContent='';
+  sumSay();
+  // taking away: the last ones get crossed out one at a time
+  if(sum.minus) for(let i=0;i<sum.b;i++) setTimeout(()=>{ if(sumOn(g)) sumImps()[sum.a-1-i].classList.add('gone'); }, 900+i*300);
+}
+const sumImps=()=>[...document.querySelectorAll('#sumField .sumImp')];
+function sumSay(){ if(sum && !sum.done){ sum.hintRun=(sum.hintRun||0)+1; say(sumAsk(sum)); } }
+function sumCount(el, fromHint){
+  if(sum.done || el.querySelector('b') || (sum.minus && +el.dataset.i>=sum.ans)) return;
+  if(!fromHint) sum.hintRun=(sum.hintRun||0)+1;   // the child takes over from the hint
+  sum.n++; el.insertAdjacentHTML('beforeend',`<b>${sum.n}</b>`); sPop(); say(NUM_WORDS[sum.n]);
+}
+function sumHint(){
+  if(!sum || sum.done) return;
+  const g=sumGen, run=sum.hintRun=(sum.hintRun||0)+1;
+  sum.n=0; document.querySelectorAll('#sumField .sumImp b').forEach(b=>b.remove());
+  const left=sumImps();
+  if(sum.minus) left.splice(sum.ans).forEach(el=>el.classList.add('gone'));
+  $('sumFeedback').textContent=sum.minus?'Count the ones that are left!':'Count them all!';
+  left.forEach((el,i)=>setTimeout(()=>{ if(sumOn(g) && sum.hintRun===run) sumCount(el,true); }, 200+i*850));
+}
+function pickSum(btn,n){
+  if(sum.done) return;
+  if(n===sum.ans){
+    sum.done=true; btn.classList.add('right'); sZap(); sWin(); confettiBurst();
+    $('sumQ').textContent=n; $('sumQ').classList.add('ok');
+    if(!sum.missed) S.sumWins=(S.sumWins||0)+1;
+    const t=sumTell(sum); $('sumFeedback').textContent='🌟 '+t; say(t);
+    addStars(1); addReadCredit();
+    const g=sumGen; setTimeout(()=>{ if(sumOn(g)) nextSum(); }, 3400);
+  } else {
+    sum.missed=true; sum.hintRun=(sum.hintRun||0)+1;
+    btn.classList.add('wrong'); sNo(); setTimeout(()=>btn.classList.remove('wrong'),500);
+    const t=sum.minus?'Count the ones that are left!':'Count them all!'; $('sumFeedback').textContent=t; say(t);
+  }
 }
 
 /* ================= DOT TO DOT ================= */
