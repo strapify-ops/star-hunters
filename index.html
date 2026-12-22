@@ -766,6 +766,76 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 .dice i { border-radius:50%; } .dice i.on { background:#7c3aed; box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); }
 .dice.zap i.on { background:#22c55e; animation:popin .4s; }
 @media (max-width:340px){ .tenFrame { grid-template-columns:repeat(5,44px); grid-template-rows:repeat(2,44px); } .tenFrame .cdemon { width:36px; height:36px; } }
+
+/* ---- Number Lab: move things to solve it ---- */
+#labHub { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; width:100%; max-width:440px; margin-top:8px; }
+.labCard { position:relative; border:1px solid var(--line); border-radius:24px; padding:12px 8px 10px; font-size:17px; font-weight:900; color:#fff; background:var(--glass2);
+  display:flex; flex-direction:column; align-items:center; gap:6px; box-shadow:0 8px 18px -10px rgba(0,0,0,.6); transition:transform .12s; white-space:nowrap; }
+.labCard:active { transform:scale(.95); }
+.labCard svg { width:74px; height:62px; }
+.labCard .lv { font-size:14px; letter-spacing:2px; color:#fde047; line-height:1; }
+.labCard .lv i { font-style:normal; color:rgba(255,255,255,.22); }
+.labCard.mix { background:linear-gradient(135deg,#fbbf24,#ec4899 60%,#8b5cf6); border-color:transparent; }
+#labPlay { display:none; flex-direction:column; align-items:center; width:100%; }
+#scr-lab.inLab #labHub { display:none; } #scr-lab.inLab #labPlay { display:flex; }
+#labTalk { display:flex; align-items:center; gap:8px; width:100%; min-height:66px; }
+#labGirl { flex:0 0 52px; height:66px; overflow:hidden; } #labGirl svg, #labGirl img { width:52px; height:auto; display:block; }
+#labSay { flex:1; background:#fff; color:#3b1d6e; border-radius:18px; padding:10px 14px; font-size:18px; font-weight:900; line-height:1.2; text-align:center; }
+#labStage { position:relative; width:100%; height:258px; margin:6px 0; border-radius:26px; overflow:hidden; background:rgba(10,4,34,.42); border:1px solid var(--line); touch-action:none; }
+#labStage > * { position:absolute; }
+#labEq { font-size:44px; font-weight:900; line-height:1.1; min-height:50px; white-space:nowrap; text-align:center; }
+#labEq .op { color:#fde047; margin:0 9px; } #labEq .q { color:#f472b6; } #labEq .ok { color:#4ade80; }
+#labAns { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:100%; min-height:72px; margin:6px 0; }
+#labAns .tile { font-size:38px; padding:8px 0; height:68px; }
+#labAns .tile.wide { grid-column:span 2; display:flex; align-items:center; justify-content:center; gap:8px; }
+#labAns .tile.wide svg { margin:0; width:36px; height:36px; }
+.labBtns { display:flex; gap:8px; justify-content:center; width:100%; } .labBtns .bigbtn { padding:12px 16px; font-size:17px; margin:0; white-space:nowrap; }
+.labItem { touch-action:none; cursor:grab; position:relative; }
+.labItem svg { width:100%; height:100%; display:block; pointer-events:none; }
+.labItem b { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); min-width:24px; height:24px; border-radius:12px; background:#fff; color:#3b1d6e; font-size:16px; display:flex; align-items:center; justify-content:center; pointer-events:none; animation:labIn .25s; }
+@keyframes labIn { from{opacity:0; scale:.4} to{opacity:1; scale:1} }
+.labDragging { z-index:20; filter:drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.labNudge { animation:labNudge 1.3s ease-in-out infinite; }
+@keyframes labNudge { 0%,100%{translate:0 0} 50%{translate:0 -7px} }
+/* block train */
+.labTrain { display:flex; transition:left .35s cubic-bezier(.3,1.4,.5,1), top .35s cubic-bezier(.3,1.4,.5,1); touch-action:none; }
+.labTag { position:absolute; left:50%; bottom:-34px; transform:translateX(-50%); font-size:26px; font-weight:900; }
+/* cookies */
+#labBoba { left:50%; top:4px; width:112px; height:112px; margin-left:-56px; } #labBoba svg { width:100%; height:100%; }
+#labBoba.chomp { animation:labChomp .3s; } @keyframes labChomp { 40%{scale:1.15 .85} }
+#labPlate { left:8px; right:8px; bottom:10px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px; border-radius:26px; background:rgba(255,255,255,.12); }
+#labPlate .labItem { width:46px; height:46px; }
+.labItem.eaten svg { display:none; } .labItem.eaten { border:3px dashed rgba(255,255,255,.4); border-radius:50%; }
+/* rocket */
+#labRocket { left:50%; top:8px; transform:translateX(-50%); transition:transform 1.3s cubic-bezier(.6,-.2,.9,.4); display:flex; flex-direction:column; align-items:center; }
+#labRocket .nose { width:72%; height:46px; border-radius:50% 50% 0 0 / 100% 100% 0 0; background:linear-gradient(90deg,#ec4899,#f9a8d4 45%,#db2777); }
+#labRocket .body::before, #labRocket .body::after { content:''; position:absolute; bottom:-12px; width:30px; height:62px; background:#db2777; z-index:-1; }
+#labRocket .body::before { left:-20px; border-radius:100% 0 0 30%; } #labRocket .body::after { right:-20px; border-radius:0 100% 30% 0; }
+#labRocket .body { position:relative; display:grid; gap:5px; padding:9px; border-radius:16px 16px 22px 22px; background:linear-gradient(90deg,#e2e8f0,#fff 40%,#cbd5e1); }
+#labRocket .fire { width:44px; height:28px; border-radius:0 0 50% 50%; background:linear-gradient(#fde047,#f97316); opacity:.25; }
+#labRocket.go { transform:translate(-50%,-420px); } #labRocket.go .fire { opacity:1; height:60px; }
+.labSeat { width:42px; height:42px; border-radius:50%; background:#312e81; box-shadow:inset 0 3px 6px rgba(0,0,0,.5); position:relative; }
+.labSeat svg { width:100%; height:100%; display:block; } .labSeat.want { background:#4c1d95; outline:3px dashed #fbbf24; outline-offset:-3px; }
+.labSeat.new svg { animation:labFly .4s cubic-bezier(.3,1.4,.5,1); } @keyframes labFly { from{transform:translateY(120px) scale(.4); opacity:0} }
+.labSeat b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:#fde047; }
+#labExtra { left:0; right:0; bottom:6px; display:flex; justify-content:center; gap:4px; } #labExtra span { width:34px; height:34px; animation:shake .4s 2; } #labExtra svg { width:100%; height:100%; }
+/* planets */
+.labPlanet { width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:none; padding:0; color:#fff; font-size:22px; font-weight:900; text-shadow:0 1px 3px rgba(0,0,0,.6);
+  box-shadow:inset -6px -6px 10px rgba(0,0,0,.3), inset 4px 4px 8px rgba(255,255,255,.35); }
+.labPlanet.start { box-shadow:0 0 0 4px #fde047; } .labPlanet.right { box-shadow:0 0 0 5px #4ade80, 0 0 20px #4ade80; } .labPlanet.wrong { animation:shake .4s; box-shadow:0 0 0 4px #ef4444; }
+.labStep { width:26px; height:26px; margin:26px 0 0 -13px; border-radius:50%; background:#ec4899; color:#fff; font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; animation:labIn .25s; }
+#labHero { width:40px; margin-left:-20px; transition:left .38s linear, top .38s cubic-bezier(.3,-.6,.6,1.4); pointer-events:none; z-index:5; } #labHero svg, #labHero img { width:100%; height:auto; display:block; }
+/* balance */
+#labBeam { left:10%; right:10%; top:150px; height:12px; border-radius:8px; background:linear-gradient(#fde68a,#f59e0b); transition:transform .5s cubic-bezier(.3,1.5,.5,1); }
+#labPost { left:50%; top:156px; margin-left:-30px; border:30px solid transparent; border-top:0; border-bottom:92px solid #8b5cf6; }
+.labPan { position:absolute; bottom:12px; width:40%; display:flex; flex-wrap:wrap-reverse; justify-content:center; align-content:flex-start; gap:3px; }
+.labPan.l { left:-3%; } .labPan.r { right:-3%; }
+.labPan span { width:calc(25% - 3px); max-width:30px; animation:labIn .25s; } .labPan svg { width:100%; display:block; }
+.labCnt { top:206px; font-size:34px; font-weight:900; width:64px; text-align:center; } .labCnt.l { left:10%; } .labCnt.r { right:10%; }
+#labStage.level #labBeam { background:linear-gradient(#bbf7d0,#22c55e); }
+#labPlay.noAns #labAns { display:none; }
+@media (max-height:640px){ #scr-lab.inLab h2 { display:none; } #labStage { height:236px; } #labTalk { min-height:56px; } #labEq { font-size:36px; min-height:40px; } }
+@media (prefers-reduced-motion: reduce){ .labNudge { animation:none; outline:3px solid #fde047; border-radius:12px; } }
 </style>
 </head>
 <body>
@@ -793,6 +863,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
       <button class="mcard c2" data-learn onclick="startLetters()"><span class="mi">🔤</span>Letter Zap</button>
       <button class="mcard c5" data-learn onclick="startCount()"><span class="mi">🔢</span>Counting</button>
       <button class="mcard c6 isNew" data-learn onclick="startSums()"><span class="mi">➕</span>Plus &amp; Minus</button>
+      <button class="mcard c1 isNew" data-learn onclick="startLab()"><span class="mi">🧪</span>Number Lab</button>
       <button class="mcard c4" data-learn onclick="startDots()"><span class="mi">🔘</span>Dot to Dot</button>
       <button class="mcard c3" data-learn onclick="startPhone()"><span class="mi">📱</span>Phone Call</button>
       <button class="mcard c4 isNew" data-fun onclick="gateGame(()=>startSnake())"><span class="mi">🐍</span>Star Snake</button>
@@ -970,6 +1041,23 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
     </div>
   </div>
 
+  <!-- NUMBER LAB -->
+  <div class="screen" id="scr-lab">
+    <h2>🧪 Number Lab</h2>
+    <div id="labHub"></div>
+    <div id="labPlay">
+      <div id="labTalk"><div id="labGirl"></div><div id="labSay"></div></div>
+      <div id="labStage"></div>
+      <div id="labEq"></div>
+      <div id="labAns"></div>
+      <div class="labBtns">
+        <button class="bigbtn" onclick="labSpeak()">🔊 Say it</button>
+        <button class="bigbtn gold" onclick="labHint()">💡 Hint</button>
+        <button class="bigbtn" onclick="labHub()">◀ Games</button>
+      </div>
+    </div>
+  </div>
+
   <!-- DOT TO DOT -->
   <div class="screen" id="scr-dots">
     <h2>🔘 Dot to Dot</h2>
@@ -1128,7 +1216,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.18', APP_DATE='22 Dec 2026';
+const APP_VERSION='3.19', APP_DATE='22 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3407,7 +3495,7 @@ function pickCount(btn,n){
    Little sums with demons to count. Starts with adding up to 5, then mixes in taking away,
    then goes up to 10 (S.sumWins = sums right first go). The answer only shows once it is picked.
    No help by default (owner, 22 Dec): Hint 1 shows the demons, Hint 2 counts them out loud. */
-const NUM_WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const NUM_WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 let sum=null, sumGen=0;
 const capFirst=t=>t[0].toUpperCase()+t.slice(1);
 const sumAsk=q=>`What is ${NUM_WORDS[q.a]} ${q.minus?'take away':'plus'} ${NUM_WORDS[q.b]}?`;
@@ -3472,6 +3560,269 @@ function pickSum(btn,n){
     const t=sum.shown?sumTip():'Have another look!'; $('sumFeedback').textContent=t; say(t);
   }
 }
+
+/* ================= NUMBER LAB =================
+   Five hands-on games: she moves things and sees what happens to the number, instead of
+   answering a written sum. join = putting together, munch = taking away, bond = how many more,
+   hop = number line, bal = both sides the same.
+   Each game finds its own level: 3 right first go in a row goes up, 2 missed in a row goes down.
+   A wrong answer shows what it would do or asks for another look; the second one counts it together. */
+const LAB_KINDS=['join','munch','bond','hop','bal'];
+const LAB_NAMES={join:'Block Train', munch:'Cookie Munch', bond:'Fill the Rocket', hop:'Planet Hop', bal:'Balance It'};
+const LAB_MAX=[5,7,10,12];                                   // biggest number at each level
+const labTop=()=>Date.now()>=new Date(2027,4,1) ? 4 : 3;     // past ten opens in May 2027
+const cubeSVG=c=>`<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="${c}" stroke="rgba(0,0,0,.28)" stroke-width="2"/><rect x="6" y="5" width="28" height="9" rx="4.5" fill="#fff" opacity=".35"/><circle cx="20" cy="24" r="7" fill="#fff" opacity=".2"/></svg>`;
+const COOKIE_SVG=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#d99a4e" stroke="#a86a2a" stroke-width="2"/><circle cx="13" cy="14" r="3" fill="#5b3216"/><circle cx="25" cy="11" r="2.6" fill="#5b3216"/><circle cx="28" cy="22" r="3.2" fill="#5b3216"/><circle cx="17" cy="25" r="2.8" fill="#5b3216"/><circle cx="10" cy="22" r="2" fill="#5b3216"/><circle cx="23" cy="31" r="2.4" fill="#5b3216"/></svg>`;
+const LAB_COLS=['#a855f7','#fb923c'];
+const PLANET_COLS=['#f472b6','#38bdf8','#fb923c','#a78bfa','#34d399','#f87171'];
+const sq=(x,y,c)=>`<rect x="${x}" y="${y}" width="17" height="17" rx="4" fill="${c}"/>`;
+const LAB_ICONS={
+  join:`<svg viewBox="0 0 80 66">${sq(4,24,'#a855f7')}${sq(22,24,'#a855f7')}${sq(40,24,'#fb923c')}${sq(58,24,'#fb923c')}</svg>`,
+  munch:`<svg viewBox="0 0 80 66"><g transform="translate(-2 4)">${impSVG('#4ade80').replace('<svg ','<svg width="54" height="54" ')}</g><g transform="translate(48 22)">${COOKIE_SVG.replace('<svg ','<svg width="30" height="30" ')}</g></svg>`,
+  bond:`<svg viewBox="0 0 80 66"><path d="M40 2 Q58 18 55 48 H25 Q22 18 40 2 Z" fill="#e2e8f0"/><path d="M40 2 Q50 10 53 20 H27 Q30 10 40 2 Z" fill="#f472b6"/><circle cx="40" cy="32" r="8" fill="#312e81"/><path d="M25 36 L14 52 H26 Z M55 36 L66 52 H54 Z" fill="#f472b6"/><path d="M32 49 H48 L40 65 Z" fill="#fbbf24"/></svg>`,
+  hop:`<svg viewBox="0 0 80 66"><path d="M14 36 Q27 4 40 36 Q53 4 66 36" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/><circle cx="14" cy="48" r="11" fill="#f472b6"/><circle cx="40" cy="48" r="11" fill="#38bdf8"/><circle cx="66" cy="48" r="11" fill="#34d399"/></svg>`,
+  bal:`<svg viewBox="0 0 80 66"><rect x="4" y="34" width="72" height="6" rx="3" fill="#fbbf24"/><path d="M40 38 L54 64 H26 Z" fill="#8b5cf6"/>${sq(8,16,'#a855f7')}${sq(55,16,'#fb923c')}</svg>`,
+  mix:`<svg viewBox="0 0 80 66"><path d="M28 12 L62 33 L28 54 Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>`};
+S.lab=S.lab||{};
+const labSt=k=>S.lab[k]=S.lab[k]||{lv:1,run:0,miss:0,won:0};
+let lab=null, labGen=0, labMix=false, labLast={}, labLine='';
+const labOn=g=>g===labGen && $('scr-lab').classList.contains('active');
+const labLater=(ms,f)=>{ const g=labGen; setTimeout(()=>{ if(labOn(g)) f(); }, ms); };
+const labTell=(t,spoken)=>{ $('labSay').textContent=t; say(spoken||t); };
+const labItems=q=>[...$('labStage').querySelectorAll(q)];
+const plural=(n,w)=>`${NUM_WORDS[n]} ${w}${n===1?'':'s'}`;
+const labEq=(a,op,b,ans,ok)=>{ $('labEq').innerHTML=`${a}<span class="op">${op}</span>${b}<span class="op">=</span><span class="${ok?'ok':'q'}">${ans}</span>`; };
+
+function startLab(){ go('lab'); labHub(); }
+function labHub(){
+  labGen++; lab=null; stopSay(); $('scr-lab').classList.remove('inLab');
+  $('labHub').innerHTML=[`<button class="labCard mix" onclick="labStart('mix')">${LAB_ICONS.mix}Play them all</button>`]
+    .concat(LAB_KINDS.map(k=>`<button class="labCard" onclick="labStart('${k}')">${LAB_ICONS[k]}${LAB_NAMES[k]}<span class="lv">${'★'.repeat(labSt(k).lv)}<i>${'★'.repeat(Math.max(0,labTop()-labSt(k).lv))}</i></span></button>`)).join('');
+  say('Welcome to the Number Lab! Pick a game!');
+}
+function labStart(k){
+  sPop(); labMix=k==='mix'; $('scr-lab').classList.add('inLab');
+  $('labGirl').innerHTML=girlSVG(girlCfg(S.char));
+  labNext(labMix ? LAB_KINDS[rndInt(0,4)] : k);
+}
+function labNext(kind){
+  ++labGen;
+  const max=LAB_MAX[Math.min(labSt(kind).lv,labTop())-1], floor=max===5?2:max===7?4:5;
+  let p, tries=0;
+  do{ p=LABG[kind].pick(max,floor); }while(JSON.stringify(p)===labLast[kind] && ++tries<20);
+  labLast[kind]=JSON.stringify(p);
+  lab={kind,max,...p,step:0,n:0,tries:0,helped:false,done:false,busy:false};
+  $('labPlay').classList.toggle('noAns',kind==='hop');
+  $('labStage').className=''; $('labStage').innerHTML=''; $('labEq').innerHTML=''; $('labAns').innerHTML='';
+  LABG[kind].make();
+  labSpeak();
+}
+function labSpeak(){ if(lab && !lab.done) labTell(LABG[lab.kind].ask()); }
+function labHint(){ if(!lab || lab.done || lab.busy) return; lab.helped=true; sPop(); LABG[lab.kind].hint(); }
+
+// four close answers
+function labChoices(ans,lo,hi){
+  const o=new Set([ans]); let r=2;
+  while(o.size<4){ const n=ans+rndInt(-r,r); if(n>=lo && n<=hi) o.add(n); else if(r<12) r++; }
+  $('labAns').innerHTML=shuffle([...o]).map(n=>`<button class="tile" data-n="${n}" onclick="labPick(this,${n})">${n}</button>`).join('');
+}
+function labPick(btn,n){
+  if(!lab || lab.done || lab.busy) return;
+  const G=LABG[lab.kind];
+  if(G.picked) return G.picked(btn,n);
+  if(n===lab.ans){ btn.classList.add('right'); return labWin(G.tell()); }
+  labMiss(btn);
+}
+function labMiss(btn){
+  lab.tries++; btn.classList.add('wrong'); sNo(); setTimeout(()=>btn.classList.remove('wrong'),500);
+  if(lab.tries===1) labTell('Have another look! Touch each one to count.');
+  else labCountAll();
+}
+// count the things that are left, out loud, one at a time
+const labCountable=()=>labItems('.labItem:not(.eaten)');
+function labCountAll(){
+  lab.busy=true; labItems('.labItem b').forEach(b=>b.remove()); lab.n=0;
+  labTell("Let's count together!");
+  const els=labCountable();
+  els.forEach((el,i)=>labLater(1500+i*850,()=>labTouch(el)));
+  labLater(1500+els.length*850,()=>{ lab.busy=false; });
+}
+function labTouch(el){
+  if(lab.done || el.querySelector('b') || el.classList.contains('eaten')) return;
+  lab.n++; el.insertAdjacentHTML('beforeend',`<b>${lab.n}</b>`); sPop(); say(NUM_WORDS[lab.n]);
+}
+function labWin(text){
+  const st=labSt(lab.kind), kind=lab.kind, clean=!lab.tries && !lab.helped; let up=false;
+  lab.done=true; sWin(); confettiBurst(); st.won++;
+  if(clean){ st.miss=0; if(++st.run>=3 && st.lv<labTop()){ st.lv++; st.run=0; up=true; } }
+  else { st.run=0; if(++st.miss>=2){ st.miss=0; if(st.lv>1) st.lv--; } }
+  const t=text+(up?' Bigger numbers now!':'');
+  labTell(t); addStars(up?3:1); addReadCredit(); save();
+  labLater(up?5600:3800,()=>labNext(labMix ? LAB_KINDS[(LAB_KINDS.indexOf(kind)+1)%5] : kind));
+}
+/* Drag el around; drop(x,y,tap) returns true when it landed somewhere good, otherwise it springs back. */
+function labDrag(el,can,drop){
+  el.addEventListener('pointerdown',e=>{
+    if(!can() || el._drag) return;
+    e.preventDefault(); el._drag=true; try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    const id=e.pointerId, sx=e.clientX, sy=e.clientY; el.classList.add('labDragging'); el.classList.remove('labNudge');
+    const move=v=>{ if(v.pointerId===id) el.style.transform=`translate(${v.clientX-sx}px,${v.clientY-sy}px)`; };
+    const end=v=>{
+      if(v.pointerId!==id) return;
+      el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',end); el.removeEventListener('pointercancel',end);
+      el._drag=false; el.classList.remove('labDragging'); el.style.transform='';
+      if(v.type==='pointerup' && can()) drop(v.clientX, v.clientY, Math.hypot(v.clientX-sx,v.clientY-sy)<12);
+    };
+    el.addEventListener('pointermove',move); el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  });
+}
+
+const LABG={
+  /* putting together: push one train onto the other, then say how many altogether */
+  join:{
+    pick(max,lo){ const ans=rndInt(lo,max), b=rndInt(1,ans-1); return {a:ans-b,b,ans}; },
+    make(){
+      const W=$('labStage').clientWidth, t=lab.ans, s=Math.min(46,Math.floor((W-24)/t)), x=(W-t*s)/2;
+      const train=(n,c,id)=>`<div class="labTrain" id="${id}">${Array.from({length:n},()=>`<div class="labItem" style="width:${s}px;height:${s}px">${cubeSVG(c)}</div>`).join('')}<span class="labTag" style="color:${c}">${n}</span></div>`;
+      $('labStage').innerHTML=train(lab.a,LAB_COLS[0],'labA')+train(lab.b,LAB_COLS[1],'labB');
+      const A=$('labA'), B=$('labB');
+      A.style.cssText=`left:${x}px;top:44px`; B.style.cssText=`left:${W-lab.b*s-12}px;top:156px`; B.classList.add('labNudge');
+      $('labEq').innerHTML=`${lab.a}<span class="op">+</span>${lab.b}`;
+      labDrag(B,()=>lab && !lab.done && lab.step===0,(px,py,tap)=>{ if(tap || overRect(px,py,A,60)) LABG.join.snap(); });
+      labItems('.labItem').forEach(el=>el.addEventListener('click',()=>{ if(lab && lab.step===1 && !lab.busy) labTouch(el); }));
+      lab.snapTo=[x+lab.a*s,44];
+    },
+    snap(){
+      if(lab.step) return;
+      const B=$('labB'); B.classList.remove('labNudge'); B.style.left=lab.snapTo[0]+'px'; B.style.top=lab.snapTo[1]+'px'; sDing();
+      labLater(450,()=>{ lab.step=1; labEq(lab.a,'+',lab.b,'?'); labChoices(lab.ans,1,lab.max+2); labSpeak(); });
+    },
+    ask:()=>lab.step ? 'How many blocks altogether?' : 'Push the blocks together!',
+    hint(){ lab.step ? labCountAll() : LABG.join.snap(); },
+    tell(){ labEq(lab.a,'+',lab.b,lab.ans,true); return sumTell({a:lab.a,b:lab.b,ans:lab.ans}); }
+  },
+  /* taking away: feed some to Boba, the empty rings show what went */
+  munch:{
+    pick(max,lo){ const a=rndInt(Math.max(3,lo),max), b=rndInt(1,Math.min(a-1,6)); return {a,b,ans:a-b}; },
+    make(){
+      $('labStage').innerHTML=`<div id="labBoba">${impSVG('#4ade80')}</div><div id="labPlate">${Array.from({length:lab.a},()=>`<div class="labItem labNudge">${COOKIE_SVG}</div>`).join('')}</div>`;
+      $('labEq').innerHTML=`${lab.a}<span class="op">−</span>${lab.b}`; lab.fed=0;
+      labItems('.labItem').forEach(el=>{
+        labDrag(el,()=>lab && !lab.done && lab.step===0 && lab.fed<lab.b && !el.classList.contains('eaten'),(x,y,tap)=>{ if(tap || overRect(x,y,$('labBoba'),30)) LABG.munch.feed(el); });
+        el.addEventListener('click',()=>{ if(lab && lab.step===1 && !lab.busy) labTouch(el); });
+      });
+    },
+    feed(el){
+      if(lab.step || lab.fed>=lab.b || el.classList.contains('eaten')) return;
+      el.classList.add('eaten'); lab.fed++; sMunch(); say(NUM_WORDS[lab.fed]);
+      const m=$('labBoba'); m.classList.remove('chomp'); void m.offsetWidth; m.classList.add('chomp');
+      if(lab.fed===lab.b){
+        labItems('.labItem').forEach(c=>c.classList.remove('labNudge'));
+        labLater(1000,()=>{ lab.step=1; labEq(lab.a,'−',lab.b,'?'); labChoices(lab.ans,0,lab.max); labSpeak(); });
+      }
+    },
+    ask:()=>lab.step ? 'How many cookies are left?' : `Feed Boba ${plural(lab.b,'cookie')}!`,
+    hint(){
+      if(lab.step) return labCountAll();
+      const els=labCountable(); if(els.length && lab.fed<lab.b) LABG.munch.feed(els[els.length-1]);
+    },
+    tell(){ labEq(lab.a,'−',lab.b,lab.ans,true); return sumTell({minus:true,a:lab.a,b:lab.b,ans:lab.ans}); }
+  },
+  /* how many more: the number picked really gets in, so too few and too many can be seen */
+  bond:{
+    pick(max,lo){ const t=rndInt(Math.max(3,lo),max), b=rndInt(1,Math.min(t-1,6)); return {t,a:t-b,b,ans:b}; },
+    make(){
+      const seats=Array.from({length:lab.t},(_,i)=>`<div class="labSeat ${i<lab.a?'':'want'}">${i<lab.a?impSVG('#c084fc'):''}</div>`).join('');
+      $('labStage').innerHTML=`<div id="labRocket"><div class="nose"></div><div class="body" style="grid-template-columns:repeat(${Math.min(5,lab.t)},42px)">${seats}</div><div class="fire"></div></div><div id="labExtra"></div>`;
+      labEq(lab.a,'+','<span class="q">?</span>',lab.t); $('labEq').lastElementChild.className='';
+      labChoices(lab.b,1,lab.max);
+    },
+    picked(btn,n){
+      const want=labItems('.labSeat.want'), g=LABG.bond; lab.busy=true; want.forEach(s=>s.innerHTML='');
+      for(let i=0;i<n;i++) labLater(i*300,()=>{
+        if(i<want.length){ want[i].innerHTML=impSVG('#fb923c'); want[i].classList.add('new'); } else $('labExtra').insertAdjacentHTML('beforeend',`<span>${impSVG('#f87171')}</span>`);
+        sPop();
+      });
+      labLater(n*300+350,()=>{
+        if(n===lab.b){
+          btn.classList.add('right'); want.forEach(s=>s.classList.remove('want'));
+          $('labEq').innerHTML=`${lab.a}<span class="op">+</span><span class="ok">${lab.b}</span><span class="op">=</span>${lab.t}`;
+          labLater(1500,()=>$('labRocket').classList.add('go'));
+          return labWin(`${capFirst(NUM_WORDS[lab.a])} and ${NUM_WORDS[lab.b]} make ${NUM_WORDS[lab.t]}! Blast off!`);
+        }
+        lab.tries++; btn.classList.add('wrong'); sNo();
+        labTell(n<lab.b ? 'Not full yet! We need more friends.' : 'Oh no, too many friends!');
+        labLater(2300,()=>{ btn.classList.remove('wrong'); want.forEach(s=>{ s.innerHTML=''; s.classList.remove('new'); }); $('labExtra').innerHTML=''; lab.busy=false; if(lab.tries>1) g.hint(); });
+      });
+    },
+    ask:()=>'How many more friends to fill the rocket?',
+    hint(){
+      const want=labItems('.labSeat.want'); lab.busy=true; want.forEach(s=>s.innerHTML='');
+      labTell('Count the empty seats!');
+      want.forEach((s,i)=>labLater(1700+i*850,()=>{ s.innerHTML=`<b>${i+1}</b>`; sPop(); say(NUM_WORDS[i+1]); }));
+      labLater(1700+want.length*850,()=>{ lab.busy=false; });
+    }
+  },
+  /* number line: work out where the hops end, then watch them */
+  hop:{
+    pick(max,lo){
+      const cap=max===5?3:5, minus=labSt('hop').won>=3 && Math.random()<.45;
+      if(minus){ const a=rndInt(lo,max), b=rndInt(1,Math.min(cap,a)); return {minus,a,b,ans:a-b}; }
+      const ans=rndInt(lo,max), b=rndInt(1,Math.min(cap,ans-1)); return {minus,a:ans-b,b,ans};
+    },
+    at(i){ const W=$('labStage').clientWidth; return [30+i*(W-60)/lab.max, i%2?182:98]; },
+    make(){
+      let h=''; for(let i=0;i<=lab.max;i++){ const [x,y]=this.at(i); h+=`<button class="labPlanet ${i===lab.a?'start':''}" style="left:${x}px;top:${y}px;background:${PLANET_COLS[i%6]}" onclick="LABG.hop.land(this,${i})">${i}</button>`; }
+      $('labStage').innerHTML=h+`<div id="labHero">${girlSVG(girlCfg(S.char))}</div>`;
+      this.stand(lab.a); labEq(lab.a,lab.minus?'−':'+',lab.b,'?');
+    },
+    stand(i){ const [x,y]=this.at(i), h=$('labHero'); h.style.left=x+'px'; h.style.top=(y-22-h.offsetHeight)+'px'; },
+    land(btn,i){
+      if(!lab || lab.done || lab.busy || i===lab.a) return;
+      if(i!==lab.ans){
+        lab.tries++; btn.classList.add('wrong'); sNo(); setTimeout(()=>btn.classList.remove('wrong'),500);
+        if(lab.tries===1) labTell('Not that one! Count the hops.'); else this.hint();
+        return;
+      }
+      lab.busy=true; stopSay(); btn.classList.add('right'); labItems('.labStep').forEach(s=>s.remove());
+      for(let k=1;k<=lab.b;k++) labLater(k*750-500,()=>{ this.stand(lab.a+(lab.minus?-k:k)); this.mark(k); });
+      labLater(lab.b*750+500,()=>{ labEq(lab.a,lab.minus?'−':'+',lab.b,lab.ans,true); labWin(sumTell(lab)); });
+    },
+    mark(k){ const [x,y]=this.at(lab.a+(lab.minus?-k:k)); $('labStage').insertAdjacentHTML('beforeend',`<div class="labStep" style="left:${x}px;top:${y}px">${k}</div>`); sPop(); say(NUM_WORDS[k]); },
+    ask:()=>`Start on ${NUM_WORDS[lab.a]}. Hop ${lab.minus?'back ':''}${NUM_WORDS[lab.b]}${lab.minus?'':' more'}! Where will you land?`,
+    hint(){
+      lab.busy=true; labItems('.labStep').forEach(s=>s.remove()); labTell('Count the hops with me!');
+      for(let k=1;k<=lab.b;k++) labLater(1100+k*850,()=>this.mark(k));
+      labLater(1100+lab.b*850+500,()=>{ lab.busy=false; });
+    }
+  },
+  /* the equals sign: add or take off until both sides are the same */
+  bal:{
+    pick(max,lo){ const a=rndInt(lo,max); let r; do{ r=rndInt(1,max); }while(r===a || Math.abs(r-a)>(max===5?3:5)); return {a,r0:r,ans:a}; },
+    make(){
+      lab.r=lab.r0;
+      $('labStage').innerHTML=`<div id="labPost"></div><div id="labBeam"><div class="labPan l">${`<span>${cubeSVG(LAB_COLS[0])}</span>`.repeat(lab.a)}</div><div class="labPan r">${`<span>${cubeSVG(LAB_COLS[1])}</span>`.repeat(lab.r)}</div></div><div class="labCnt l">${lab.a}</div><div class="labCnt r"></div>`;
+      $('labAns').innerHTML=`<button class="tile wide" onclick="LABG.bal.step(-1)">− ${cubeSVG(LAB_COLS[1])}</button><button class="tile wide" onclick="LABG.bal.step(1)">+ ${cubeSVG(LAB_COLS[1])}</button>`;
+      this.show();
+    },
+    show(){
+      const d=lab.r-lab.a; $('labBeam').style.transform=`rotate(${Math.max(-12,Math.min(12,d*4))}deg)`;
+      labItems('.labCnt.r')[0].textContent=lab.r; $('labStage').classList.toggle('level',!d);
+      const c=lab.r-lab.r0; $('labEq').innerHTML=c ? `${lab.r0}<span class="op">${c>0?'+':'−'}</span>${Math.abs(c)}<span class="op">=</span><span class="${d?'q':'ok'}">${lab.r}</span>` : `${lab.r}`;
+    },
+    step(d){
+      if(!lab || lab.done || lab.r+d<0 || lab.r+d>lab.max+2) return;
+      const before=Math.abs(lab.r-lab.a); lab.r+=d; const now=Math.abs(lab.r-lab.a), pan=labItems('.labPan.r')[0];
+      if(d>0) pan.insertAdjacentHTML('beforeend',`<span>${cubeSVG(LAB_COLS[1])}</span>`); else pan.lastElementChild.remove();
+      sPop(); this.show(); say(NUM_WORDS[lab.r]);
+      if(now>before){ lab.tries++; if(lab.tries%2===0) labLater(600,()=>{ if(lab.r!==lab.a && !lab.done) this.hint(); }); }
+      const turn=lab.turn=(lab.turn||0)+1;
+      if(!now) labLater(900,()=>{ if(lab.turn===turn && !lab.done) labWin(`${capFirst(NUM_WORDS[lab.a])} is the same as ${NUM_WORDS[lab.a]}!`); });
+    },
+    ask:()=>'Make both sides the same!',
+    hint(){ if(lab.r!==lab.a) labTell(lab.r>lab.a ? 'Too heavy! Take some off.' : 'Too light! Add some more.'); }
+  }
+};
 
 /* ================= DOT TO DOT ================= */
 const DOT_STAR = [[120,40],[146.5,113.6],[224.6,116],[162.8,163.9],[184.7,239],[120,195],[55.3,239],[77.2,163.9],[15.4,116],[93.5,113.6]];
