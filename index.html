@@ -220,33 +220,18 @@ svg.lineart * { fill:none !important; stroke:#8b7aa8 !important; stroke-width:2.
 #faceBtnRow { display:flex; gap:8px; margin-top:4px; }
 
 /* kitchen */
-#kitScene { position:relative; width:100%; display:flex; align-items:flex-end; justify-content:center; min-height:240px; }
-#kitGirl { width:38%; max-width:150px; position:relative; }
-#bubble { position:absolute; top:-6px; left:50%; transform:translateX(-30%); background:#fff; color:#333; border-radius:18px;
-  padding:7px 12px; font-size:18px; font-weight:900; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.3);
-  animation:bubblein .4s cubic-bezier(.2,1.6,.4,1); z-index:5; display:flex; align-items:center; gap:5px; }
-#bubble svg { width:28px; height:28px; }
-#bubble::after { content:''; position:absolute; bottom:-8px; left:26px; border:9px solid transparent; border-top-color:#fff; border-bottom:0; }
-@keyframes bubblein { from{transform:translateX(-30%) scale(.4);opacity:0} to{transform:translateX(-30%) scale(1);opacity:1} }
-#vesselBox { width:58%; max-width:230px; position:relative; transition:transform .7s cubic-bezier(.4,0,.2,1); }
-#vesselBox.served { transform:translateX(-46%) translateY(-30px) scale(.75); }
-#vesselSvg { width:100%; }
-#toppings { position:absolute; left:12%; right:12%; top:16%; height:44%; pointer-events:none; }
-.topping { position:absolute; width:42px; height:42px; animation:bob 2.2s ease-in-out infinite; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
-.topping svg { width:100%; height:100%; }
-@keyframes bob { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-5px) rotate(5deg)} }
-.steam { position:absolute; font-size:22px; opacity:0; animation:steamup 2.6s ease-out infinite; pointer-events:none; }
-@keyframes steamup { 0%{transform:translateY(0) scaleX(1);opacity:0} 20%{opacity:.7} 100%{transform:translateY(-60px) scaleX(1.6);opacity:0} }
-#kitCounter { display:flex; gap:8px; justify-content:center; margin:4px 0; min-height:38px; flex-wrap:wrap; }
-.cntChip { background:rgba(255,255,255,.16); border-radius:16px; padding:4px 12px; font-size:16px; font-weight:900; display:flex; align-items:center; gap:5px; }
-.cntChip svg { width:26px; height:26px; }
-.cntChip.match { background:linear-gradient(135deg,#4ade80,#0ea5e9); animation:popin .3s; }
-#kitShelf { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; width:100%; margin-top:6px;
-  background:rgba(0,0,0,.22); border-radius:22px; padding:10px; }
-.ing { border:none; background:rgba(255,255,255,.16); border-radius:18px; padding:6px 8px;
-  box-shadow:0 4px 0 rgba(0,0,0,.25); transition:transform .15s; }
-.ing svg { width:46px; height:46px; display:block; }
-.ing:active { transform:scale(.85); }
+#scr-kitchen { overflow:hidden; } #scr-kitchen h2 { margin:0; }
+#kTalk { display:flex; align-items:center; gap:8px; width:100%; flex:0 0 auto; } #kGirlS { width:40px; flex:0 0 auto; } #kGirlS svg { width:100%; display:block; }
+#kSay { flex:1; min-height:50px; display:flex; align-items:center; justify-content:center; text-align:center; background:#fff; color:#3b1d6e; border-radius:18px; padding:6px 10px; font-weight:900; font-size:17px; line-height:1.2; }
+#kOrder { flex:0 0 auto; display:flex; align-items:center; gap:3px; background:rgba(255,255,255,.16); border-radius:16px; padding:4px 6px; font-size:24px; } #kOrder img { width:34px; height:34px; object-fit:contain; }
+#kPips { display:flex; gap:5px; margin:7px 0; flex:0 0 auto; } #kPips i { width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.22); } #kPips i.ok { background:#4ade80; } #kPips i.on { background:#fde047; transform:scale(1.25); }
+#kFit { position:relative; width:100%; flex:1 1 0; min-height:0; }
+#kStage { position:absolute; left:50%; top:50%; width:360px; height:400px; transform:translate(-50%,-50%); overflow:hidden; border-radius:26px; background:linear-gradient(#5b3a8e,#43276f 62%,#8a5a3a 62%,#6f4429); touch-action:none; }
+.kS { position:absolute; pointer-events:none; transition:left .28s, top .28s, width .28s, height .28s, opacity .28s; } .kS.live { transition:none; }
+.kS img { width:100%; height:100%; display:block; filter:drop-shadow(0 3px 3px rgba(0,0,0,.28)); } .k_ell { border-radius:50%; box-sizing:border-box; } .k_line { transition:none; }
+.k_txt { text-align:center; font-weight:900; font-size:22px; line-height:34px; } .k_txt.ok { color:#4ade80; } .k_txt.big { font-size:44px; line-height:44px; color:#fde047; } .k_txt.bob { animation:kBob .8s ease-in-out infinite alternate; } @keyframes kBob { to { transform:translateY(-12px); } }
+#kGirlB { display:none; position:absolute; left:20px; top:22px; width:180px; z-index:0; } #kGirlB.on { display:block; } #kGirlB svg { width:100%; display:block; }
+@media (max-height:640px){ #scr-kitchen h2 { display:none; } }
 .flyer { position:fixed; width:42px; height:42px; z-index:60; pointer-events:none; transition:all .55s cubic-bezier(.5,-0.2,.6,1.2); }
 .flyer svg { width:100%; height:100%; }
 .dragGhost { position:fixed; transform:translate(-50%,-50%); pointer-events:none; z-index:200; filter:drop-shadow(0 5px 7px rgba(0,0,0,.45)); animation:grab .15s; }
@@ -594,14 +579,19 @@ b.exL { background:#fde047; color:#1e0b45; border-radius:8px; padding:0 6px; }
 .bbR1 { background:#a5f3fc; color:#164e63; } .bbR2 { background:#f0abfc; color:#701a75; } .bbR3 { background:linear-gradient(135deg,#fde047,#f59e0b); color:#713f12; }
 .bbTileImg { width:100%; height:100%; object-fit:contain; }
 #dhWrap { width:100%; display:flex; flex-direction:column; align-items:center; gap:6px; }
-#dhStage { position:relative; width:min(100%, calc((100dvh - 290px) * 0.75)); aspect-ratio:1086/1448; touch-action:none; user-select:none; }
+#dhStage { position:relative; width:min(100%, calc((100dvh - 362px) * 0.75)); aspect-ratio:1086/1448; touch-action:none; user-select:none; }
 #dhHouse { width:100%; height:100%; display:block; border-radius:18px; pointer-events:none; }
 .dhToy { position:absolute; width:15%; transform:translate(-50%,-85%); touch-action:none; cursor:grab; filter:drop-shadow(0 4px 4px rgba(0,0,0,.35)); transition:transform .15s; }
 .dhToy img { width:100%; display:block; pointer-events:none; }
 .dhToy.lift { transform:translate(-50%,-85%) scale(1.25); z-index:50; transition:none; }
 .dhToy.hop { animation:dhHop .5s; }
 @keyframes dhHop { 40% { transform:translate(-50%,-110%) rotate(-8deg); } }
-#dhTrayLbl { font-weight:900; font-size:14px; opacity:.85; }
+#dhBtns { display:flex; gap:8px; } #dhBtns button { border:none; border-radius:999px; padding:9px 16px; font-weight:900; font-size:15px; color:#fff; white-space:nowrap; background:rgba(255,255,255,.18); } #dhUpBtn { background:linear-gradient(135deg,#f472b6,#a855f7) !important; }
+.dhWall { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:120; border-radius:18px; }
+/* walking = a strip of 4 painted steps in place of the standing picture */
+.dhLegs { position:absolute; inset:0; background-size:400% 100%; opacity:0; pointer-events:none; } .dhToy.go img { opacity:0; } .dhToy.go .dhLegs { opacity:1; animation:dhStep .72s steps(4) infinite; } @keyframes dhStep { to { background-position:133.333% 0; } }
+.dhToy i { display:block; position:relative; } .dhToy.left i { transform:scaleX(-1); }
+#wordProg.house { color:#f9a8d4; }
 #dhTray { width:100%; min-height:74px; display:flex; gap:8px; overflow-x:auto; padding:6px; border-radius:18px; background:rgba(255,255,255,.1); border:1px dashed rgba(255,255,255,.35); touch-action:pan-x; }
 #dhTray .dhTrayToy { flex:none; width:64px; height:64px; touch-action:none; position:relative; }
 #dhTray .dhTrayToy img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
@@ -719,6 +709,9 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 .bub { position:absolute; bottom:0; border-radius:50%; border:2px solid rgba(255,255,255,.65); padding:0; display:flex; align-items:center; justify-content:center;
   background:radial-gradient(circle at 30% 26%, rgba(255,255,255,.95) 0 6%, rgba(255,255,255,.28) 22%, rgba(150,220,255,.20) 60%, rgba(255,160,230,.30) 100%);
   box-shadow:inset 0 -8px 16px rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.2); transform:translateY(110%); animation:bubRise linear forwards; touch-action:none; }
+.bub.bomb { border-color:#f87171; background:radial-gradient(circle at 30% 26%, rgba(255,255,255,.9) 0 6%, rgba(255,120,120,.25) 24%, rgba(220,38,38,.45) 100%); }
+.bubX { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:min(60vw,260px); font-weight:900; line-height:1; color:#ef4444; -webkit-text-stroke:12px #fff; paint-order:stroke fill; pointer-events:none; z-index:30; animation:bubXin .8s ease-out forwards; } @keyframes bubXin { 0%{transform:scale(.3); opacity:0} 20%{transform:scale(1.1); opacity:1} 75%{transform:scale(1); opacity:1} 100%{opacity:0} }
+#scr-bubbles.quake { animation:quake .5s linear; } @keyframes quake { 10%{transform:translate(-14px,6px) rotate(-1.5deg)} 25%{transform:translate(13px,-7px) rotate(1.5deg)} 40%{transform:translate(-11px,-5px) rotate(-1deg)} 55%{transform:translate(9px,6px) rotate(1deg)} 75%{transform:translate(-5px,3px)} 100%{transform:none} }
 .bub svg { width:58%; height:58%; pointer-events:none; animation:bubSway 2.2s ease-in-out infinite alternate; }
 @keyframes bubRise { from{transform:translateY(110%)} to{transform:translateY(calc(-1 * var(--rise)))} }
 @keyframes bubSway { from{transform:translateX(-7px) rotate(-8deg)} to{transform:translateX(7px) rotate(8deg)} }
@@ -926,7 +919,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
     <p class="sub" id="collProg"></p>
     <div id="dhWrap">
       <div id="dhStage"><img id="dhHouse" src="pics/bb/house.webp" alt="" draggable="false"></div>
-      <div id="dhTrayLbl">Toy box: drag a toy into your house!</div>
+      <div id="dhBtns"><button id="dhWalkBtn" onclick="dhToggleWalk()"></button><button id="dhUpBtn" onclick="dhUpgrade()"></button></div>
       <div id="dhTray"></div>
     </div>
     <div id="collGrid" style="display:none"></div>
@@ -1025,19 +1018,10 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
   <!-- KITCHEN -->
   <div class="screen" id="scr-kitchen">
     <h2 id="kitTitle"></h2>
-    <div id="kitScene">
-      <div id="kitGirl" class="girlWrap"><div id="bubble"></div><div id="kitGirlSvg"></div></div>
-      <div id="vesselBox">
-        <div id="vesselSvg"></div>
-        <div id="toppings"></div>
-      </div>
-    </div>
-    <div id="kitCounter"></div>
-    <div id="kitShelf"></div>
-    <div style="display:flex; gap:10px;">
-      <button class="bigbtn" onclick="kitClear()">🗑️ Empty</button>
-      <button class="bigbtn green" id="kitFeedBtn" onclick="kitServe()">🛎️ Feed her!</button>
-    </div>
+    <div id="kTalk"><div id="kGirlS"></div><div id="kSay"></div><div id="kOrder"></div></div>
+    <div id="kPips"></div>
+    <div id="kFit"><div id="kStage"><div id="kGirlB"></div></div></div>
+    <button class="bigbtn" onclick="kAsk()">🔊 Say it</button>
   </div>
 
   <!-- LETTERS -->
@@ -1247,7 +1231,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.21', APP_DATE='22 Dec 2026';
+const APP_VERSION='3.22', APP_DATE='23 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -2894,7 +2878,7 @@ function animalArt(kind){
 
 /* ================= NAV ================= */
 function go(name){
-  if(name!=='jump') stopJump();
+  if(name!=='jump') stopJump(); kGen++; dhLearn=false; dhStop();
   stopArcade(); sgStop();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   $('scr-'+name).classList.add('active');
@@ -2911,7 +2895,6 @@ function renderHome(){
   $('miRamen').innerHTML = FOODS.naruto.svg;
   $('miSushi').innerHTML = FOODS.nigiri.svg;
   $('miPet').innerHTML = impSVG('#c084fc');
-  $('kitFeedBtn').textContent='🛎️ Feed '+(him(S.char)?'him':'her')+'!';
   renderGate();
 }
 function pickChar(i){ S.char=i; save(); renderHome(); sPop(); sayChar(i); }
@@ -3323,124 +3306,291 @@ function facePhoto(){
   say('What a funny face! I love it!');
 }
 
-/* ================= KITCHEN ================= */
-const KITCHENS = {
-  ramen: { title:'🍜 Ramen Shop', ings:['egg','naruto','corn','greens','mush','prawn'], dish:'ramen', vessel:'bowl' },
-  sushi: { title:'🍣 Sushi Bar', ings:['nigiri','tempura','avo','cuke','onigiri','tamago'], dish:'sushi plate', vessel:'plate' },
+/* ================= KITCHEN =================
+   Real cooking, one job at a time. Everything is drawn on a 360 x 400 worktop by kSprites(), a plain
+   list of pictures and shapes made from the state `kc`; the iPhone app has the same model (KitchenModel.swift).
+   Sushi: seaweed, scoop rice, spread it, cut each filling and lay it on, roll, slice, plate, serve.
+   Ramen: boil noodles, stir, tip the pan to pour (phone tilt or finger; too fast spills and must be wiped up),
+   noodles in, cut the egg, chop the onions, toppings to order, sesame seeds, serve. */
+const K_FILL={avo:{nm:'avocado',strips:'avo_strips'}, cuke:{nm:'cucumber',strips:'cuke_strips'}, salmon:{nm:'salmon',strips:'salmon_strips'}, tamago:{nm:'egg',strips:'tamago_strips'}};
+// what gets cut: picture, size, sideways or downward cuts, where
+const K_CUT={
+  'half:avo':{img:'avo_whole',w:230,h:156,hor:1,at:[.5],say:'Cut the avocado in half!'},
+  'cut:avo':{img:'avo_clean',w:226,h:166,hor:1,at:[.25,.5,.75],say:'Now slice the avocado!'},
+  'cut:cuke':{img:'cuke_whole',w:270,h:61,hor:1,at:[.34,.67],say:'Slice the cucumber!'},
+  'cut:salmon':{img:'salmon_whole',w:236,h:117,hor:1,at:[.25,.5,.75],say:'Slice the salmon!'},
+  'cut:tamago':{img:'tamago_whole',w:220,h:126,hor:1,at:[.25,.5,.75],say:'Slice the egg!'},
+  'half:egg':{img:'egg_whole',w:180,h:134,hor:0,at:[.5],say:'Cut the egg in half!'},
+  'cut:onion':{img:'onion_whole',w:276,h:88,hor:0,at:[.2,.4,.6,.8],say:'Chop the spring onions!'},
+  'slice':{img:'roll',w:300,h:78,hor:0,at:[1/6,2/6,3/6,4/6,5/6],say:'Cut the roll into six pieces!'},
 };
-let kit=null, kitOrder=null, kitItems=[], kitBusy=false;
-function startKitchen(mode){
-  kit=KITCHENS[mode];
-  go('kitchen');
-  $('kitTitle').textContent = kit.title;
-  drawVessel();
-  $('kitShelf').innerHTML = kit.ings.map(i=>`<button class="ing" onpointerdown="kitDrag(event,'${i}')">${FOODS[i].svg}</button>`).join('');
-  renderKitGirl('smile');
-  newOrder();
+const K_TOPS=['naruto','corn','greens','mush','prawn'];
+const K_ORDER={ramen:'ramen',sushi:'sushi plate'};
+let kc=null, kGen=0, kEls={}, kRaf=0, kTilt=null, kLast=0;
+const kOn=g=>g===kGen && $('scr-kitchen').classList.contains('active');
+const kLater=(ms,f)=>{ const g=kGen; setTimeout(()=>{ if(kOn(g)) f(); },ms); };
+const kTell=t=>{ $('kSay').textContent=t; say(t); };
+const kStep=()=>kc.steps[kc.i], kArg=()=>kStep().split(':')[1];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function startKitchen(kind){
+  go('kitchen'); kAskMotion();
+  $('kitTitle').textContent=kind==='ramen'?'Ramen Shop':'Sushi Bar';
+  $('kGirlS').innerHTML=girlSVG(girlCfg(S.char)); $('kGirlB').innerHTML=girlSVG(girlCfg(S.char,{mouth:'smile'}));
+  kNew(kind);
 }
-function drawVessel(){
-  if(kit.vessel==='bowl'){
-    $('vesselSvg').innerHTML = `<svg viewBox="0 0 200 150">
-      <ellipse cx="100" cy="128" rx="62" ry="12" fill="rgba(0,0,0,.3)"/>
-      <path d="M30 55 Q30 125 100 125 Q170 125 170 55 Z" fill="#e11d48"/>
-      <path d="M30 55 Q30 90 45 105 L45 60 Z" fill="rgba(255,255,255,.2)"/>
-      <rect x="26" y="48" width="148" height="14" rx="7" fill="#be123c"/>
-      <ellipse cx="100" cy="55" rx="70" ry="16" fill="#fbd38d"/>
-      <path d="M45 52 Q60 60 75 52 Q90 60 105 52 Q120 60 135 52 Q150 60 158 53" stroke="#f6ad55" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M50 58 Q70 64 90 57 Q110 64 130 57 Q145 62 153 57" stroke="#ed8936" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
-    </svg>
-    <span class="steam" style="left:30%; top:6%;">♨️</span>
-    <span class="steam" style="left:55%; top:2%; animation-delay:1.2s">♨️</span>`;
+function kNew(kind){
+  kGen++; cancelAnimationFrame(kRaf); kEls={}; $('kStage').querySelectorAll('.kS').forEach(e=>e.remove()); $('kGirlB').className='';
+  kc={kind,i:0,busy:true,held:null,cells:{},lumps:[],laid:[],cuts:[],roll:0,slices:[],stir:0,ang:0,fill:0,tilt:0,finger:0,spill:[],tops:[],got:{},seeds:[],path:0,nudge:false};
+  let order;
+  if(kind==='sushi'){
+    const f=shuffle(Object.keys(K_FILL)).slice(0,2).sort((a,b)=>Object.keys(K_FILL).indexOf(a)-Object.keys(K_FILL).indexOf(b)); kc.want=f;
+    kc.steps=['nori','rice','spread',...f.flatMap(x=>[...(x==='avo'?['half:avo','stone:avo']:[]),'cut:'+x,'lay:'+x]),'roll','slice','plate','serve'];
+    order=`Can I have sushi with ${K_FILL[f[0]].nm} and ${K_FILL[f[1]].nm} please?`;
+    $('kOrder').innerHTML=f.map(x=>`<img src="pics/k/${K_FILL[x].strips}.webp" alt="">`).join('');
   } else {
-    $('vesselSvg').innerHTML = `<svg viewBox="0 0 200 150">
-      <ellipse cx="100" cy="120" rx="66" ry="12" fill="rgba(0,0,0,.3)"/>
-      <ellipse cx="100" cy="95" rx="80" ry="28" fill="#f8fafc"/>
-      <ellipse cx="100" cy="90" rx="80" ry="28" fill="#e2e8f0"/>
-      <ellipse cx="100" cy="88" rx="64" ry="20" fill="#f8fafc"/>
-      <rect x="150" y="30" width="5" height="55" rx="2.5" fill="#b45309" transform="rotate(12 152 57)"/>
-      <rect x="162" y="30" width="5" height="55" rx="2.5" fill="#92400e" transform="rotate(18 164 57)"/>
-    </svg>`;
+    const t=K_TOPS[rndInt(0,K_TOPS.length-1)], n=rndInt(1,4); kc.top=t; kc.need={egg:2,onion:1,[t]:n};
+    kc.steps=['boil','stir','pour','noodles','half:egg','cut:onion','tops','shake','serve'];
+    order=`Can I have ${n} ${FOODS[t].name}${n>1 && t!=='corn' && t!=='greens'?'s':''} in my ramen please?`;
+    $('kOrder').innerHTML=`<b>${n}</b><img src="pics/f/${t}.webp" alt="">`;
   }
+  kPips(); kDraw(); kTell(order);
+  kLater(3600,()=>{ kc.busy=false; kAsk(); });
 }
-function renderKitGirl(mouth, cls){
-  $('kitGirlSvg').innerHTML = girlSVG(girlCfg(S.char,{mouth:mouth, cls:cls}));
+function kPips(){ $('kPips').innerHTML=kc.steps.map((_,i)=>`<i class="${i<kc.i?'ok':i===kc.i?'on':''}"></i>`).join(''); }
+function kAskText(){
+  const s=kStep(), a=kArg(); if(K_CUT[s]) return K_CUT[s].say;
+  if(s==='lay:'+a) return `Put the ${K_FILL[a].nm} on the rice!`;
+  return {nori:'Put the seaweed on the mat!', rice:'Scoop the rice onto the seaweed!', spread:'Rub the rice to spread it out!', 'stone:avo':'Pull out the big stone!',
+    roll:'Push up to roll it!', plate:'Put the sushi on the plate!', serve:'Yum! Give it to me!',
+    boil:'Drop the noodles in the pot!', stir:'Stir round and round!', pour:'Tip slowly to pour the soup!', wipe:'Oops! Wipe up the spill!', noodles:'Put the noodles in the bowl!',
+    tops:'Now put the toppings in!', shake:'Shake on the sesame seeds!'}[s];
 }
-function newOrder(){
-  kitItems=[]; kitBusy=false;
-  $('toppings').innerHTML='';
-  $('vesselBox').classList.remove('served');
-  const ing = kit.ings[Math.floor(Math.random()*kit.ings.length)];
-  const n = 1+Math.floor(Math.random()*5);
-  kitOrder={id:ing, name:FOODS[ing].name, n};
-  $('bubble').innerHTML = `${n} × ${FOODS[ing].svg} please!`;
-  renderKitGirl('smile');
-  renderCounter();
-  say('Can I have '+n+' '+FOODS[ing].name+(n>1?'s':'')+' in my '+kit.dish+' please?');
+function kAsk(){ if(kc && !kc.busy) kTell(kAskText()); }
+function kNext(wait){
+  kc.busy=true; kc.held=null; sDing(); kDraw();
+  kLater(wait||800,()=>{ kc.i++; kc.busy=false; kc.cuts=[]; kc.path=0; kc.held=null; kPips(); kDraw(); kAsk(); if(kStep()==='pour') kPourLoop(); });
 }
-function renderCounter(){
-  const counts={};
-  kitItems.forEach(i=>counts[i]=(counts[i]||0)+1);
-  const target=counts[kitOrder.id]||0;
-  let html=`<div class="cntChip ${target===kitOrder.n?'match':''}">${FOODS[kitOrder.id].svg} ${target} / ${kitOrder.n}</div>`;
-  Object.keys(counts).forEach(k=>{ if(k!==kitOrder.id) html+=`<div class="cntChip">${FOODS[k].svg} ${counts[k]}</div>`; });
-  $('kitCounter').innerHTML=html;
+
+/* ---- pictures ---- */
+let kL=[], kCutY=null;
+const kImg=(k,name,x,y,w,h,o)=>kL.push({k,t:'img',name:name.includes('/')?name:'k/'+name,x,y,w,h,cutY:kCutY,...o});
+const kEll=(k,x,y,rx,ry,fill,o)=>kL.push({k,t:'ell',x,y,w:rx*2,h:ry*2,fill,cutY:kCutY,...o});
+const kLine=(k,x1,y1,x2,y2,col,lw,dash)=>kL.push({k,t:'line',x1,y1,x2,y2,col,lw,dash});
+const kTxt=(k,text,x,y,o)=>kL.push({k,t:'txt',text,x,y,w:90,h:34,...o});
+// a picture that can be picked up: drawn under the finger while held
+function kPick(k,name,x,y,w,h,o){ const H=kc.held; if(H && H.k===k) kImg(k,name,H.x,H.y,w*1.12,h*1.12,{...o,live:1}); else kImg(k,name,x,y,w,h,o); }
+const kCell=i=>({x:96+(i%7)*28, y:78+Math.floor(i/7)*29});
+const kMaki=()=>'maki_'+kc.want.join('_');
+function kMat(){
+  kImg('mat','mat',180,150,244,238);
+  if(kc.i>0) kImg('nori','nori',180,150,204,202);
+  for(let i=0;i<42;i++) if(kc.cells[i]){ const p=kCell(i); kImg('c'+i,'rice_ball',p.x,p.y,48,42,{r:(i*47)%360}); }
+  if(kStep()==='rice') kc.lumps.forEach((l,i)=>kImg('lump'+i,'rice_ball',l.x,l.y,84,73));
+  kc.laid.forEach((f,i)=>kImg('laid'+f,K_FILL[f].strips,180,122+i*56,190,54));
 }
-function kitDrag(e, id){
-  if(kitBusy) return;
-  startDrag(e, FOODS[id].svg, (x,y,isTap)=>{
-    if(kitBusy) return;
-    if(overRect(x,y,$('vesselBox'),44) || isTap){
-      const tgt=$('toppings').getBoundingClientRect();
-      let lx, ly;
-      if(!isTap && x>tgt.left && x<tgt.right && y>tgt.top && y<tgt.bottom){
-        lx=(x-tgt.left)/tgt.width*100; ly=(y-tgt.top)/tgt.height*100;
-      } else { lx=4+Math.random()*72; ly=2+Math.random()*52; }
-      kitPlace(id, lx, ly);
+function kBoard(){ kImg('board','board',180,160,344,240); }
+function kCutThing(c){
+  const cuts=[...kc.cuts].sort((a,b)=>a-b), e=[0,...cuts,1], n=e.length-1, gap=8;
+  for(let i=0;i<n;i++){ const off=(i-(n-1)/2)*gap; kImg('pc'+e[i].toFixed(3),c.img,180+(c.hor?0:off),160+(c.hor?off:0),c.w,c.h,{clip:c.hor?[0,1,e[i],e[i+1]]:[e[i],e[i+1],0,1]}); }
+  if(!kc.busy) c.at.filter(a=>!kc.cuts.includes(a)).forEach(a=>{ c.hor ? kLine('g'+a,180-c.w/2-8,160+(a-.5)*c.h,180+c.w/2+8,160+(a-.5)*c.h,'#fff',4,1) : kLine('g'+a,180+(a-.5)*c.w,160-c.h/2-12,180+(a-.5)*c.w,160+c.h/2+12,'#fff',4,1); });
+}
+function kKnife(){ const H=kc.held; if(kc.busy) return; if(H) kImg('knife','knife',H.x+4,H.y-84,42,196,{live:1}); else kImg('knife','knife',300,300,38,180,{r:18}); }
+function kBowl(cx,cy,w,o={}){
+  const h=w/1.448, oy=cy-h*.25; kImg('bowl','bowl',cx,cy,w,h,{live:o.live});
+  const f=Math.min(1,kc.fill);
+  if(f>.02){ const s=.5+.45*f, y=oy+h*.09*(1-f); kEll('broth',cx,y,w*.46*s,h*.2*s,'#e39a2d',{live:1}); kEll('shine',cx-w*.1*s,y-h*.05*s,w*.16*s,h*.035*s,'#ffd98a',{o:.7,live:1}); }
+  if(o.line) kEll('line',cx,oy+h*.013,w*.46*.88,h*.2*.88,'none',{ring:1,live:1});
+  if(kc.nood) kImg('noodB','noodles',cx,oy+h*.02,w*.66,h*.3,{live:o.live});
+  kc.tops.forEach((t,i)=>{ const a=[[-.22,-.05],[.22,-.05],[0,.05],[-.08,-.09],[.1,-.1],[-.24,.05],[.24,.05]][i%7], sz=w*.22; kImg('top'+i,t==='onion'?'onion_chop':'f/'+t,cx+a[0]*w,oy+a[1]*h-sz*.12,sz,t==='onion'?sz*.82:sz,{live:o.live}); });
+  kc.seeds.forEach((s,i)=>kEll('sd'+i,cx+s.x*w,oy+s.y*h,w*.012,w*.008,'#fff3cf',{live:o.live}));
+}
+function kPuddles(){ kc.spill.forEach((p,i)=>kEll('pud'+p.id,p.x,p.y,p.r,p.r*.42,'#e39a2d',{o:.9*p.o})); }
+function kPlate(cx,cy,s,live){
+  kImg('plate','plate',cx,cy,250*s,204*s,{live});
+  for(let i=0;i<6;i++) if(kc.slices.includes(i)){ const n=kc.slices.indexOf(i); kImg('mk'+i,kMaki(),cx+(n%3-1)*62*s,cy+(n<3?-32:28)*s,60*s,60*s,{live}); }
+}
+function kSprites(){
+  kL=[]; kCutY=null; const s=kStep(), H=kc.held, a=kArg();
+  if(K_CUT[s]){
+    kBoard();
+    if(kc.after){ // it has just been cut up
+      if(s==='half:egg'){ kImg('h1','f/egg',120,160,120,120); kImg('h2','f/egg',240,160,120,120); }
+      else if(s==='cut:onion') kImg('h1','onion_chop',180,160,170,140);
+      else if(s==='half:avo') kAvo();
+      else if(s==='slice') for(let i=0;i<6;i++) kImg('mk'+i,kMaki(),48+i*53,160,56,56);
+      else kImg('h1',K_FILL[a].strips,180,160,210,144);
+    } else kCutThing(K_CUT[s]);
+    kKnife(); return kL;
+  }
+  switch(s.split(':')[0]){
+    case 'nori': kMat(); kPick('nori','nori',180,338,96,95); break;
+    case 'rice': kMat(); if(H) kImg('scoop','rice_ball',H.x,H.y,88,76,{live:1}); kImg('tub','rice_tub',180,334,124,122); break;
+    case 'spread': kMat(); break;
+    case 'stone': kBoard(); kAvo(); break;
+    case 'lay': kMat(); if(!kc.laid.includes(a)) kPick('lay',K_FILL[a].strips,180,338,150,96); break;
+    case 'roll': { const y=272-kc.roll*196; kCutY=y; kMat(); kCutY=null; if(kc.roll>.02) kImg('roll','roll',180,y,236,34+kc.roll*30,{live:1}); if(kc.roll<.05 && !kc.busy) kTxt('up','⬆',180,330,{big:1,bob:1}); break; }
+    case 'plate': kPlate(180,132,1); for(let i=0;i<6;i++) if(!kc.slices.includes(i)) kPick('mk'+i,kMaki(),40+i*56,330,54,54); break;
+    case 'boil': kImg('pot','pot',180,150,270,246); if(!kc.nood0) kPick('dry','noodles_dry',180,342,100,80); break;
+    case 'stir': {
+      kImg('pot','pot',180,190,300,273); const x=180+Math.cos(kc.ang)*20, y=132+Math.sin(kc.ang)*7;
+      kc.stir<550 ? kImg('n0','noodles_dry',x,y,110,52,{live:1,o:1}) : kImg('n1','noodles',x,y,160,70,{live:1});
+      if(H) kImg('sticks','chopsticks',H.x+6,H.y-92,32,206,{live:1,r:6}); else if(!kc.busy) kImg('sticks','chopsticks',236,60,32,206,{r:14});
+      break; }
+    case 'pour': case 'wipe': {
+      kPuddles(); kBowl(150,300,230,{line:s==='pour' && !kc.busy});
+      if(s==='pour'){
+        const t=kc.tilt*Math.PI/180, L={x:165,y:118}, ox=90, oy=18, f=kFlow();
+        if(f>0) kLine('stream',L.x-2,L.y+2,L.x-6-Math.max(0,kc.tilt-38)*3.2,262,'#e39a2d',4+f*26);
+        kImg('pan','soup_pan',L.x+ox*Math.cos(t)+oy*Math.sin(t),L.y-ox*Math.sin(t)+oy*Math.cos(t),180,93,{r:-kc.tilt,live:1});
+        if(kc.tilt<4 && kc.fill<.1 && !kc.busy) kTxt('up','⬆',326,60,{big:1,bob:1});
+      } else if(H) kImg('cloth','cloth',H.x,H.y,96,76,{live:1}); else if(!kc.busy) kImg('cloth','cloth',300,190,96,76);
+      break; }
+    case 'noodles': kImg('pot','pot',96,112,186,169); kBowl(212,300,240); if(!kc.nood) kPick('nd','noodles',96,78,112,52); break;
+    case 'tops': kBowl(180,126,270); kTray().forEach(t=>{ const left=(kc.need[t.id]||0)-(kc.got[t.id]||0); if(H && H.k==='s_'+t.id) kImg('hold',t.img,H.x,H.y,66,t.h*1.1,{live:1}); if(left>0) kImg('s_'+t.id,t.img,t.x,318,60,t.h); kTxt('n_'+t.id,left>0?`${kc.got[t.id]||0} / ${kc.need[t.id]}`:'✓',t.x,372,{ok:left<=0}); }); break;
+    case 'shake': kBowl(180,220,300); H ? kImg('shaker','shaker',H.x+18,H.y-40,92,116,{live:1,r:kc.path%28<14?-7:7}) : kc.busy || kImg('shaker','shaker',250,70,92,116); break;
+    case 'serve': { const x=H?H.x:kc.eaten?120:262, y=H?H.y:kc.eaten?190:300, sc=kc.eaten?.3:.62; kc.kind==='sushi' ? kPlate(x,y,sc,!!H) : kBowl(x,y,250*sc,{live:!!H}); break; }
+  }
+  return kL;
+}
+function kAvo(){ kImg('avo','avo_clean',180,160,226,166); const H=kc.held; if(!kc.stoneOut) H ? kImg('stone','avo_stone',H.x,H.y,86,86,{live:1}) : kImg('stone','avo_stone',153,160,82,82); }
+const kTray=()=>[{id:'egg',img:'f/egg',x:70,h:60},{id:'onion',img:'onion_chop',x:180,h:49},{id:kc.top,img:'f/'+kc.top,x:290,h:60}];
+function kDraw(){
+  if(!kc) return; $('kGirlB').className=kStep()==='serve'?'on':''; const st=$('kStage'), seen={};
+  kSprites().forEach((s,i)=>{
+    seen[s.k]=1; let e=kEls[s.k];
+    if(e && e._t!==s.t+(s.name||'')){ e.remove(); e=null; }
+    if(!e){ e=kEls[s.k]=document.createElement('div'); e._t=s.t+(s.name||''); e.className='kS k_'+s.t; if(s.t==='img') e.innerHTML=`<img src="pics/${s.name}.webp" alt="" draggable="false">`; st.appendChild(e); }
+    const c=e.style; c.zIndex=i+1; e.classList.toggle('live',!!s.live);
+    if(s.t==='line'){
+      const len=Math.hypot(s.x2-s.x1,s.y2-s.y1); c.left=s.x1+'px'; c.top=(s.y1-s.lw/2)+'px'; c.width=len+'px'; c.height=s.lw+'px'; c.transformOrigin='0 50%';
+      c.transform=`rotate(${Math.atan2(s.y2-s.y1,s.x2-s.x1)}rad)`; c.background=s.dash?`repeating-linear-gradient(90deg,${s.col} 0 10px,transparent 10px 18px)`:s.col; c.borderRadius=s.lw+'px'; return;
     }
-  }, 46);
+    c.left=(s.x-s.w/2)+'px'; c.top=(s.y-s.h/2)+'px'; c.width=s.w+'px'; c.height=s.h+'px'; c.opacity=s.o??1; c.transform=s.r?`rotate(${s.r}deg)`:'';
+    if(s.t==='ell'){ c.background=s.fill; c.border=s.ring?'3px dashed rgba(255,255,255,.95)':''; }
+    if(s.t==='txt'){ e.textContent=s.text; e.classList.toggle('big',!!s.big); e.classList.toggle('bob',!!s.bob); e.classList.toggle('ok',!!s.ok); }
+    let cl=s.clip; if(s.cutY!=null){ const f=clamp((s.cutY-(s.y-s.h/2))/s.h,0,1); cl=[0,1,0,f]; }
+    c.clipPath=cl?`inset(${cl[2]*100}% ${(1-cl[1])*100}% ${(1-cl[3])*100}% ${cl[0]*100}%)`:'';
+  });
+  Object.keys(kEls).forEach(k=>{ if(!seen[k]){ kEls[k].remove(); delete kEls[k]; } });
 }
-function kitPlace(id, lx, ly){
-  const t=document.createElement('span'); t.className='topping'; t.innerHTML=FOODS[id].svg;
-  t.style.left=Math.max(0,Math.min(80,lx))+'%'; t.style.top=Math.max(0,Math.min(60,ly))+'%';
-  t.style.animationDelay=(-Math.random()*2)+'s';
-  $('toppings').appendChild(t);
-  kitItems.push(id);
-  renderCounter();
-  if(id===kitOrder.id){
-    const c=kitItems.filter(x=>x===id).length;
-    say(String(c));
-    if(c===kitOrder.n) sDing();
+
+/* ---- fingers ---- */
+const near=(x,y,cx,cy,r)=>Math.hypot(x-cx,y-cy)<r;
+function kDown(x,y){
+  if(!kc || kc.busy) return; const s=kStep(), a=kArg(), hold=k=>{ kc.held={k,x,y,x0:x,y0:y}; sPop(); };
+  if(K_CUT[s]) return hold('knife');
+  switch(s.split(':')[0]){
+    case 'nori': return near(x,y,180,338,75) && hold('nori');
+    case 'rice': return near(x,y,180,334,85) && hold('scoop');
+    case 'spread': kc.held={k:'rub',x,y}; return kRub(x,y);
+    case 'stone': return near(x,y,153,160,70) && hold('stone');
+    case 'lay': return near(x,y,180,338,95) && hold('lay');
+    case 'roll': kc.held={k:'roll',x,y,y0:y,p0:kc.roll}; return;
+    case 'plate': { const i=clamp(Math.round((x-40)/56),0,5); const c=[i,i-1,i+1].find(n=>n>=0&&n<6&&!kc.slices.includes(n)&&near(x,y,40+n*56,330,58)); return c!==undefined && hold('mk'+c); }
+    case 'boil': return near(x,y,180,342,80) && hold('dry');
+    case 'stir': return hold('sticks');
+    case 'pour': kc.held={k:'pan',x,y,y0:y}; return;
+    case 'wipe': return hold('cloth');
+    case 'noodles': return near(x,y,96,85,90) && hold('nd');
+    case 'tops': { const t=kTray().find(t=>near(x,y,t.x,325,54) && (kc.got[t.id]||0)<kc.need[t.id]); return t && hold('s_'+t.id); }
+    case 'shake': return hold('shaker');
+    case 'serve': return near(x,y,262,300,110) && hold('dish');
   }
 }
-function kitClear(){ if(kitBusy) return; kitItems=[]; $('toppings').innerHTML=''; renderCounter(); sPop(); say('All empty! Start again!'); }
-function kitServe(){
-  if(kitBusy) return;
-  const got = kitItems.filter(x=>x===kitOrder.id).length;
-  if(got!==kitOrder.n){
-    sNo();
-    renderKitGirl('oh');
-    $('bubble').innerHTML = `Hmm… I need ${kitOrder.n} × ${FOODS[kitOrder.id].svg}!`;
-    say('Hmm, not yet! I asked for '+kitOrder.n+' '+kitOrder.name+(kitOrder.n>1?'s':'')+'. Count them with me!');
-    setTimeout(()=>{ renderKitGirl('smile'); $('bubble').innerHTML=`${kitOrder.n} × ${FOODS[kitOrder.id].svg} please!`; }, 2600);
-    return;
-  }
-  kitBusy=true;
-  $('vesselBox').classList.add('served');
-  $('bubble').innerHTML='😋';
-  setTimeout(()=>{
-    renderKitGirl('open','eating');
-    sMunch();
-    const r=$('kitGirl').getBoundingClientRect();
-    hearts(r.left+r.width/2, r.top+r.height/3, 6);
-    setTimeout(()=>{
-      renderKitGirl('smile','happyjump');
-      $('bubble').innerHTML='Yummy!! 💖';
-      cheer(); addStars(3);
-      say('Mmmm! '+['Delicious!','So yummy!','Best '+kit.dish+' ever!'][Math.floor(Math.random()*3)]+' Thank you, chef!');
-      setTimeout(newOrder, 2800);
-    }, 1400);
-  }, 750);
+function kMove(x,y){
+  const H=kc && kc.held; if(!H || kc.busy) return; const d=Math.hypot(x-H.x,y-H.y), px=H.x, s=kStep(); H.x=x; H.y=y;
+  if(K_CUT[s]) kSwipe(K_CUT[s],H);
+  else if(s==='spread') kRub(x,y);
+  else if(s==='roll'){ kc.roll=clamp(Math.max(kc.roll,H.p0+(H.y0-y)/170),0,1); if(kc.roll>=1){ kNext(700); } }
+  else if(s==='stir'){ if(near(x,y,180,140,130)){ kc.stir+=d; kc.ang+=d/45; if(Math.floor(kc.stir/160)!==Math.floor((kc.stir-d)/160)) tone(300+Math.random()*200,0,.07,'sine',.1); if(kc.stir>1100) return kNext(); } }
+  else if(s==='pour') kc.finger=clamp((H.y0-y)*.42,0,78);
+  else if(s==='wipe'){ kc.spill.forEach(p=>{ if(near(x,y,p.x,p.y,48)) p.o-=d/130; }); const n=kc.spill.length; kc.spill=kc.spill.filter(p=>p.o>.1); if(kc.spill.length<n) sPop(); if(!kc.spill.length) return kNext(); }
+  else if(s==='shake' && near(x,y,180,170,150)) kShake(d);
+  kDraw();
 }
+function kShake(d){
+  const n0=Math.floor(kc.path/16); kc.path+=Math.min(d,40);
+  for(let i=n0;i<Math.floor(kc.path/16);i++){ const a=Math.random()*6.28, r=Math.sqrt(Math.random()); kc.seeds.push({x:Math.cos(a)*r*.34,y:Math.sin(a)*r*.13}); if(i%3===0) tone(2200+Math.random()*900,0,.03,'square',.04); }
+  if(kc.seeds.length>=36 && !kc.busy) kNext(900);
+}
+function kRub(x,y){
+  let n=0; for(let i=0;i<42;i++){ const p=kCell(i); if(!kc.cells[i] && near(x,y,p.x,p.y,34)){ kc.cells[i]=1; n++; } }
+  if(n) tone(420+Object.keys(kc.cells).length*9,0,.05,'sine',.12);
+  if(Object.keys(kc.cells).length>=38){ for(let i=0;i<42;i++) kc.cells[i]=1; return kNext(); }
+  kDraw();
+}
+// a swipe most of the way across cuts at the nearest dotted line
+function kSwipe(c,H){
+  if(H.cut) return; const dx=Math.abs(H.x-H.x0), dy=Math.abs(H.y-H.y0);
+  const len=c.hor?dx:dy, need=(c.hor?c.w:c.h)*.55, mx=(H.x+H.x0)/2, my=(H.y+H.y0)/2;
+  if(len<need || (c.hor?dy>dx:dx>dy) || Math.abs(mx-180)>c.w/2+20 || Math.abs(my-160)>c.h/2+50) return;
+  const f=c.hor?(my-160)/c.h+.5:(mx-180)/c.w+.5, left=c.at.filter(a=>!kc.cuts.includes(a)).sort((a,b)=>Math.abs(a-f)-Math.abs(b-f));
+  if(!left.length) return; H.cut=true; kc.cuts.push(left[0]); sZap();
+  if(c.at.length>1) say(NUM_WORDS[kc.cuts.length]);
+  if(left.length===1){ kc.busy=true; kLater(500,()=>{ kc.held=null; kc.after=true; sPop(); kDraw(); kLater(700,()=>{ kNext(500); kLater(480,()=>{ kc.after=false; }); }); }); }
+}
+function kUp(x,y){
+  const H=kc && kc.held; if(!H) return; kc.held=null; kc.finger=0; if(kc.busy) return kDraw();
+  const s=kStep(), a=kArg(), tap=H.x0!==undefined && Math.hypot(x-H.x0,y-H.y0)<12, ok=(cx,cy,r)=>tap||near(x,y,cx,cy,r);
+  switch(s.split(':')[0]){
+    case 'nori': if(ok(180,150,135)){ sPop(); kc.i+=0; kc.noriOn=true; kNext(600); } break;
+    case 'rice': if(ok(180,150,135)){
+      const n=kc.lumps.length, l=tap?[{x:130,y:110},{x:230,y:150},{x:160,y:205}][n]:{x:clamp(x,115,245),y:clamp(y,95,212)}; kc.lumps.push(l); sPop(); say(NUM_WORDS[n+1]);
+      if(n===2){ kNext(); kLater(790,()=>{ for(let i=0;i<42;i++){ const p=kCell(i); if(kc.lumps.some(q=>near(p.x,p.y,q.x,q.y,36))) kc.cells[i]=1; } }); } } break;
+    case 'stone': if(tap || !near(x,y,153,160,70)){ kc.stoneOut=true; sPop(); kNext(600); } break;
+    case 'lay': if(ok(180,150,135)){ kc.laid.push(a); kNext(700); } break;
+    case 'plate': if(ok(180,132,135)){ kc.slices.push(+H.k.slice(2)); sPop(); say(NUM_WORDS[kc.slices.length]); if(kc.slices.length===6) kNext(1000); } break;
+    case 'boil': if(ok(180,120,125)){ kc.nood0=true; tone(260,0,.18,'sine',.2); kNext(500); } break;
+    case 'noodles': if(ok(212,280,125)){ kc.nood=true; kNext(); } break;
+    case 'tops': if(ok(180,110,140)){ const id=H.k.slice(2); kc.tops.push(id); kc.got[id]=(kc.got[id]||0)+1; sPop(); say(NUM_WORDS[kc.got[id]]); if(Object.keys(kc.need).every(k=>(kc.got[k]||0)>=kc.need[k])) kNext(1000); } break;
+    case 'serve': if(ok(120,170,130)) return kEat(); break;
+  }
+  kDraw();
+}
+function kEat(){
+  kc.busy=true; kc.eaten=true; kDraw(); const g=$('kGirlB'); g.innerHTML=girlSVG(girlCfg(S.char,{mouth:'open',cls:'eating'})); sMunch();
+  const r=g.getBoundingClientRect(); hearts(r.left+r.width/2,r.top+r.height/3,6);
+  kLater(1400,()=>{
+    g.innerHTML=girlSVG(girlCfg(S.char,{mouth:'smile',cls:'happyjump'})); cheer(); addStars(3);
+    kTell('Mmmm! '+['Delicious!','So yummy!','Best '+K_ORDER[kc.kind]+' ever!'][rndInt(0,2)]+' Thank you, chef!');
+    kLater(3600,()=>{ g.innerHTML=girlSVG(girlCfg(S.char,{mouth:'smile'})); kNew(kc.kind); });
+  });
+}
+
+/* ---- pouring: tilt the phone (left side down) or push a finger up; past 48 degrees it splashes out ---- */
+const kFlow=()=>kc.tilt>14 ? Math.min(1,(kc.tilt-14)/50) : 0;
+function kAskMotion(){
+  const on=()=>{ if(kTilt===null){ kTilt=0; addEventListener('deviceorientation',e=>{ if(e.gamma===null || e.beta===null) return; const b=e.beta*Math.PI/180, g=e.gamma*Math.PI/180; kTilt=Math.asin(clamp(-Math.cos(b)*Math.sin(g),-1,1))*180/Math.PI; }); } };
+  try{ if(typeof DeviceOrientationEvent==='undefined') return; if(DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') on(); }).catch(()=>{}); else on(); }catch(_){}
+}
+function kPourLoop(){
+  const g=kGen; kLast=performance.now(); let told=0, puff=0;
+  const tick=now=>{
+    if(!kOn(g) || kStep()!=='pour' || kc.busy) return; const dt=Math.min(.05,(now-kLast)/1000); kLast=now;
+    kPour(dt,now); if(!kc.busy){ kDraw(); kRaf=requestAnimationFrame(tick); }
+  };
+  kc.told=0; kc.puff=0; kRaf=requestAnimationFrame(tick);
+}
+function kPour(dt,now){
+  const want=clamp(Math.max(kc.finger,kTilt||0),0,78); kc.tilt+=(want-kc.tilt)*Math.min(1,dt*8);
+  const f=kFlow(); kc.fill=Math.min(1.1,kc.fill+f*.45*dt);
+  const fast=kc.tilt>48, over=kc.fill>1.05 && f>0;
+  if(fast||over){
+    if(now-kc.puff>380 && kc.spill.length<7){ kc.puff=now; const L=Math.random()<.6; kc.spill.push({id:kc.spill.length,x:L?rndInt(28,80):rndInt(230,320),y:rndInt(352,384),r:rndInt(20,34),o:1}); tone(180+Math.random()*90,0,.12,'sine',.18); }
+    if(now-kc.told>3200){ kc.told=now; kTell(fast?'Too fast! It is spilling!':'Stop! The bowl is full!'); }
+  }
+  if(kc.fill>=.86 && !kc.full){ kc.full=true; kc.told=now; sDing(); kTell('That is enough! Tip it back!'); }
+  if(kc.full && kc.tilt<13){ kc.tilt=0; if(kc.spill.length) kc.steps.splice(kc.i+1,0,'wipe'); kNext(600); }
+}
+(()=>{ // one finger works the kitchen; the worktop is scaled to fit, so turn screen points into worktop points
+  const st=$('kStage'); let pid=null; const pt=e=>{ const r=st.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*360,(e.clientY-r.top)/r.height*400]; };
+  st.addEventListener('pointerdown',e=>{ if(pid!==null) return; e.preventDefault(); pid=e.pointerId; try{ st.setPointerCapture(pid); }catch(_){} kDown(...pt(e)); kDraw(); });
+  st.addEventListener('pointermove',e=>{ if(e.pointerId===pid) kMove(...pt(e)); });
+  const up=e=>{ if(e.pointerId!==pid) return; pid=null; kUp(...pt(e)); }; st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
+})();
+function kFit(){ const b=$('kFit'); if(b && b.clientWidth) $('kStage').style.transform=`translate(-50%,-50%) scale(${Math.min(b.clientWidth/360,b.clientHeight/400)})`; }
+new ResizeObserver(kFit).observe($('kFit'));
 
 /* ================= LETTER ZAP =================
    Letters are learnt by their SOUND (what you need for reading), lower case first, and a
@@ -4585,7 +4735,7 @@ function wordNextClick(){
   nextWord();
 }
 let wordCount=0;
-function renderWordProg(){ $('wordProg').textContent = S.wordGoal ? `⭐ ${Math.min(wordCount,S.wordGoal)} of ${S.wordGoal}` : (wordCount?`⭐ ${wordCount} done`:''); }
+function renderWordProg(){ $('wordProg').classList.toggle('house',dhLearn); if(dhLearn){ $('wordProg').textContent=`🏠 ${S.dhWords} of ${DH_NEED} words for a bigger house`; return; } $('wordProg').textContent = S.wordGoal ? `⭐ ${Math.min(wordCount,S.wordGoal)} of ${S.wordGoal}` : (wordCount?`⭐ ${wordCount} done`:''); }
 function startWord(){ go('word'); $('wordChooser').style.display='none'; wordCount=0; renderGoal(); renderWordProg(); renderWordRule(); nextWord(); }
 function openWordChooser(){
   sPop(); clearWordDemo();
@@ -4760,7 +4910,7 @@ function pickWordLetter(btn,l){
       $('wordHintBtn').disabled=true;
       addStars(wordHints?1:2);
       if(wordHints) S.review[wordCur.w]=2; else if(S.review[wordCur.w] && --S.review[wordCur.w]<=0) delete S.review[wordCur.w];
-      wordCount++; renderWordProg(); addReadCredit();
+      wordCount++; if(dhLearn) dhWord(); else { renderWordProg(); addReadCredit(); }
       const m=markWordRead(wordCur.w);
       if(celebrateMastery(m, $('feedback5')) && S.wordSet.type==='pat' && patProgress(S.wordSet.v).ok){
         const np=nextPattern(); wordNextPat=np;
@@ -5204,6 +5354,37 @@ function startCollection(){ go('coll'); collShowGrid=false; renderCollection(); 
 let collShowGrid=false;
 function collToggle(){ sPop(); collShowGrid=!collShowGrid; renderCollection(); }
 S.bbPos = S.bbPos ?? {};
+/* The house: 1 to 3 by upgrades. Feet height of each floor, how far toys can walk, the walls between rooms (percent of the picture), toy width. */
+S.dhLevel = S.dhLevel ?? 1; S.dhStill = S.dhStill ?? false; S.dhWords = S.dhWords ?? 0;
+const DH=[null,{img:'house',floors:[43,64,88],x:[13,87],walls:[[48.9,51.2]],w:15},{img:'house2',floors:[33,49.4,66.4,86],x:[13,87],walls:[[49,51.2]],w:13.5},{img:'house3',floors:[37,52.6,68.4,85.4],x:[14,86],walls:[[35.4,37.9],[62.2,64.6]],w:11.5}];
+const DH_NEED=5, dhHouse=()=>DH[S.dhLevel];
+const dhFloor=y=>dhHouse().floors.find(f=>f>=y-4) ?? dhHouse().floors.at(-1);
+let dhT={}, dhLearn=false;
+function dhStop(){ Object.values(dhT).forEach(clearTimeout); dhT={}; }
+function dhToggleWalk(){ sPop(); if(!S.dhStill) document.querySelectorAll('.dhToy').forEach(d=>{ dhFreeze(d); S.bbPos[d.dataset.id]={x:parseFloat(d.style.left),y:parseFloat(d.style.top)}; }); S.dhStill=!S.dhStill; save(); say(S.dhStill?'Toys, stop!':'Off they go!'); renderCollection(); }
+// stop a toy exactly where it is on screen
+function dhFreeze(d){ clearTimeout(dhT[d.dataset.id]); const st=$('dhStage'), c=getComputedStyle(d); const x=parseFloat(c.left)/st.clientWidth*100, y=parseFloat(c.top)/st.clientHeight*100; d.style.transition='none'; d.style.left=x+'%'; d.style.top=y+'%'; d.style.opacity=1; d.classList.remove('go'); }
+// one little trip at a time: stroll along the floor through the rooms, stand a moment, sometimes go up or down stairs
+function dhWalk(d){
+  const id=d.dataset.id, later=(ms,f)=>{ dhT[id]=setTimeout(()=>{ if(d.isConnected && $('scr-coll').classList.contains('active')) f(); },ms); };
+  if(S.dhStill) return; const p=S.bbPos[id], H=dhHouse(); if(!p) return;
+  if(Math.random()<.18){
+    const fl=H.floors.filter(f=>f!==p.y), y=fl[rndInt(0,fl.length-1)]; d.style.transition='opacity .35s'; d.style.opacity=0;
+    return later(420,()=>{ p.y=y; d.style.transition='opacity .35s'; d.style.top=y+'%'; d.style.zIndex=Math.round(y); d.style.opacity=1; later(700,()=>dhWalk(d)); });
+  }
+  let x=H.x[0]+Math.random()*(H.x[1]-H.x[0]); if(Math.abs(x-p.x)<12) x=p.x>50?p.x-22:p.x+22;
+  // never stand behind a wall
+  H.walls.forEach(w=>{ const m=(w[0]+w[1])/2; if(Math.abs(x-m)<H.w*.6) x=m+(x<m?-1:1)*H.w*.7; });
+  const ms=Math.abs(x-p.x)*150; d.classList.toggle('left',x<p.x); d.classList.add('go'); d.style.transition=`left ${ms}ms linear`; void d.offsetWidth; d.style.left=x+'%'; p.x=x;
+  later(ms,()=>{ d.classList.remove('go'); later(700+Math.random()*2600,()=>dhWalk(d)); });
+}
+// five extra words in Word Magic build the next house
+function dhUpgrade(){ sPop(); startWord(); dhLearn=true; renderWordProg(); say('Read five words to make your house bigger!'); }
+function dhWord(){
+  S.dhWords++; save(); renderWordProg(); if(S.dhWords<DH_NEED) return;
+  S.dhWords=0; S.dhLevel=Math.min(3,S.dhLevel+1); Object.values(S.bbPos).forEach(p=>{ p.y=dhFloor(p.y); p.x=clamp(p.x,...dhHouse().x); }); save();
+  setTimeout(()=>{ if(!dhLearn) return; go('coll'); collShowGrid=false; renderCollection(); sWin(); confettiBurst(); say('Wow! Your house is bigger!'); },1500);
+}
 function renderCollection(){
   const got=BB_ITEMS.filter(i=>S.bb[i.id]).length;
   $('collProg').textContent=`You have ${got} of ${BB_ITEMS.length} toys! Finish your learning to win a surprise box.`;
@@ -5215,12 +5396,18 @@ function renderCollection(){
       return `<div class="collCard r${i.r} ${n?'':'no'}" ${n?`onclick="sPop();say(${JSON.stringify(i.nm+'!').replace(/"/g,'&quot;')})"`:''}><img src="pics/bb/${i.id}.webp" alt="" loading="lazy">${n?i.nm:'?'}${n>1?`<span class="cnt">x${n}</span>`:''}</div>`; }).join('');
     return;
   }
-  const st=$('dhStage'); st.querySelectorAll('.dhToy').forEach(e=>e.remove());
+  const st=$('dhStage'), H=dhHouse(); dhStop(); st.querySelectorAll('.dhToy,.dhWall').forEach(e=>e.remove());
+  const src=`pics/bb/${H.img}.webp`; if($('dhHouse').getAttribute('src')!==src) $('dhHouse').src=src;
+  // the walls again, in front of the toys, so a toy goes through the doorway behind them
+  H.walls.forEach(w=>{ const m=document.createElement('img'); m.className='dhWall'; m.src=src; m.alt=''; m.style.clipPath=`inset(${H.floors[0]-14}% ${100-w[1]}% ${100-H.floors.at(-1)-1}% ${w[0]}%)`; st.appendChild(m); });
+  $('dhWalkBtn').textContent=S.dhStill?'🚶 Walk':'✋ Stop'; $('dhUpBtn').style.display=S.dhLevel<3?'':'none'; $('dhUpBtn').textContent='🏠 Make it bigger';
   const owned=BB_ITEMS.filter(i=>S.bb[i.id]);
   owned.filter(i=>S.bbPos[i.id]).forEach(i=>{
     const d=document.createElement('div'); d.className='dhToy'; d.dataset.id=i.id;
-    d.innerHTML=`<img src="pics/bb/${i.id}.webp" alt="">`; d.style.left=S.bbPos[i.id].x+'%'; d.style.top=S.bbPos[i.id].y+'%'; d.style.zIndex=Math.round(S.bbPos[i.id].y);
+    if(!S.dhStill) S.bbPos[i.id].y=dhFloor(S.bbPos[i.id].y); d.style.width=H.w+'%';
+    d.innerHTML=`<i><img src="pics/bb/${i.id}.webp" alt=""><b class="dhLegs" style="background-image:url(pics/bb/walk/${i.id}.webp)"></b></i>`; d.style.left=S.bbPos[i.id].x+'%'; d.style.top=S.bbPos[i.id].y+'%'; d.style.zIndex=Math.round(S.bbPos[i.id].y);
     d.onpointerdown=e=>dhGrab(e,i.id,d); st.appendChild(d);
+    if(!S.dhStill) dhT[i.id]=setTimeout(()=>dhWalk(d),400+Math.random()*2500);
   });
   $('dhTray').innerHTML=owned.filter(i=>!S.bbPos[i.id]).map(i=>`<div class="dhTrayToy" onpointerdown="dhGrab(event,'${i.id}',null)"><img src="pics/bb/${i.id}.webp" alt=""></div>`).join('');
 }
@@ -5228,8 +5415,9 @@ let dhActive=null;   // one toy at a time; a second finger is ignored
 function dhGrab(e,id,el){
   e.preventDefault(); if(dhActive!==null) return;
   const st=$('dhStage'), it=BB_ITEMS.find(x=>x.id===id), pid=e.pointerId; dhActive=pid;
+  if(el) dhFreeze(el);
   let ghost=el, moved=false; const x0=e.clientX, y0=e.clientY;
-  if(!ghost){ ghost=document.createElement('div'); ghost.className='dhToy'; ghost.innerHTML=`<img src="pics/bb/${id}.webp" alt="">`; st.appendChild(ghost); }
+  if(!ghost){ ghost=document.createElement('div'); ghost.className='dhToy'; ghost.style.width=dhHouse().w+'%'; ghost.innerHTML=`<img src="pics/bb/${id}.webp" alt="">`; st.appendChild(ghost); }
   ghost.classList.add('lift');
   const place=(cx,cy)=>{ const r=st.getBoundingClientRect(); ghost.style.left=((cx-r.left)/r.width*100)+'%'; ghost.style.top=((cy-r.top)/r.height*100+6)+'%'; };
   if(!el) place(e.clientX,e.clientY);
@@ -5240,7 +5428,7 @@ function dhGrab(e,id,el){
     dhActive=null; ghost.classList.remove('lift');
     if(ev.type==='pointercancel'){ renderCollection(); return; }   // browser took the touch (scroll etc): leave the toy where it was
     const r=st.getBoundingClientRect(), inside=ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom;
-    if(!moved){ if(el){ sPop(); say(it.nm+'!'); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); return; }
+    if(!moved){ if(el){ sPop(); say(it.nm+'!'); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); if(!S.dhStill){ S.bbPos[id].x=parseFloat(el.style.left); dhT[id]=setTimeout(()=>dhWalk(el),900); } return; }
       S.bbPos[id]={x:30+Math.random()*40, y:30+Math.random()*50}; }      // tap in the toy box: pop it into the house
     else if(inside){ S.bbPos[id]={x:Math.max(4,Math.min(96,(ev.clientX-r.left)/r.width*100)), y:Math.max(8,Math.min(98,(ev.clientY-r.top)/r.height*100+6))}; }
     else delete S.bbPos[id];                                               // dropped outside: back to the toy box
@@ -6057,29 +6245,38 @@ function snakeDraw(t, now){
 })();
 
 /* ---- Bubble Pop ---- */
-const BUB_GOAL=20;
+const BUB_GOAL=25;   // about one in four is a bomb: leave it alone, or the screen shakes and shows an X
 let bub=null;
-function startBubbles(){ go('bubbles'); bubStart(); say('Pop the bubbles!'); }
+function startBubbles(){ go('bubbles'); bubStart(); say('Pop the bubbles! Do not touch the bombs!'); }
 function bubStart(){
   stopBubbles();
   const st=$('bubStage'); st.querySelectorAll('.bub').forEach(b=>b.remove()); $('bubWin').classList.remove('show');
-  bub={n:0, t:null}; arcHud('bub', 0, BUB_GOAL, '🫧'); bubSpawn();
+  bub={n:0, t:null, last:0}; arcHud('bub', 0, BUB_GOAL, '🫧'); bubSpawn();
 }
 function stopBubbles(){ if(bub){ clearTimeout(bub.t); bub=null; } }
 function bubSpawn(){
   if(!bub) return;
   const st=$('bubStage'), live=st.querySelectorAll('.bub:not(.popped)').length;
-  if(live<7){
+  if(live<9){
     const b=document.createElement('button'), size=64+rnd(40), H=st.clientHeight||320, W=st.clientWidth||320;
     b.className='bub'; b.style.width=b.style.height=size+'px';
     b.style.left=rnd(Math.max(1, W-size))+'px';
-    b.style.setProperty('--rise', (H+size*.2)+'px'); b.style.animationDuration=(5.5+Math.random()*3.5)+'s';
-    b.innerHTML = Math.random()<.3 ? STAR_SVG : impSVG(IMP_COLS[rnd(6)]);
-    b.addEventListener('pointerdown', e=>{ e.preventDefault(); bubPop(b); });
+    b.style.setProperty('--rise', (H+size*.2)+'px'); b.style.animationDuration=(4.2+Math.random()*2.6)+'s';
+    const bomb=bub.last<3 && Math.random()<.32; bub.last=bomb?bub.last+1:0;
+    if(bomb) b.classList.add('bomb');
+    b.innerHTML = bomb ? BOMB_SVG : Math.random()<.3 ? STAR_SVG : impSVG(IMP_COLS[rnd(6)]);
+    b.addEventListener('pointerdown', e=>{ e.preventDefault(); bomb ? bubBoom(b) : bubPop(b); });
     b.addEventListener('animationend', e=>{ if(e.target===b) b.remove(); });
     st.appendChild(b);
   }
-  bub.t=setTimeout(bubSpawn, 600+Math.random()*500);
+  bub.t=setTimeout(bubSpawn, 430+Math.random()*380);
+}
+const BOMB_SVG='<svg viewBox="0 0 60 60"><circle cx="28" cy="36" r="20" fill="#1f2937" stroke="#fff" stroke-width="2"/><rect x="34" y="12" width="11" height="9" rx="2" transform="rotate(35 39 16)" fill="#374151" stroke="#fff" stroke-width="1.5"/><path d="M42 13 Q46 4 53 8" stroke="#d6b07a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M53 1 L55 6 L60 7 L56 10 L57 15 L53 12 L48 14 L50 9 L47 5 L52 5 Z" fill="#fde047" stroke="#f97316" stroke-width="1.5"/><circle cx="21" cy="29" r="5" fill="#fff" opacity=".5"/></svg>';
+function bubBoom(b){
+  if(!bub || b.classList.contains('popped')) return; b.style.transform=getComputedStyle(b).transform; b.classList.add('popped');
+  tone(110,0,.35,'sawtooth',.25); tone(70,.05,.45,'square',.2); if(navigator.vibrate) navigator.vibrate(200);
+  const st=$('bubStage'), x=document.createElement('div'); st.querySelectorAll('.bubX').forEach(e=>e.remove()); x.className='bubX'; x.textContent='✕'; st.appendChild(x); setTimeout(()=>x.remove(),800);
+  const sc=$('scr-bubbles'); sc.classList.remove('quake'); void sc.offsetWidth; sc.classList.add('quake'); say('Oops! That was a bomb!');
 }
 function bubPop(b){
   if(!bub || b.classList.contains('popped')) return;
