@@ -770,15 +770,11 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 #sumFeedback { font-size:18px; font-weight:900; text-align:center; min-height:28px; margin-top:8px; color:#fde047; }
 .sumBtns { display:flex; gap:10px; justify-content:center; width:100%; }
 
-/* counting: ten frame and dice */
-.tenFrame { display:inline-grid; grid-template-columns:repeat(5,52px); grid-template-rows:repeat(2,52px); gap:4px; padding:6px; border-radius:18px; background:rgba(255,255,255,.92); }
-.tenFrame span { border:2px solid #c4b5fd; border-radius:10px; display:flex; align-items:center; justify-content:center; }
-.tenFrame .cdemon { width:42px; height:42px; margin:0; animation:none; }
+/* counting: dice */
 .dice { display:inline-grid; grid-template-columns:repeat(3,34px); grid-template-rows:repeat(3,34px); gap:4px; padding:14px; border-radius:26px; background:#fff;
   box-shadow:0 10px 22px -8px rgba(0,0,0,.6), inset 0 -6px 0 #e5e7eb; }
 .dice i { border-radius:50%; } .dice i.on { background:#7c3aed; box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); }
 .dice.zap i.on { background:#22c55e; animation:popin .4s; }
-@media (max-width:340px){ .tenFrame { grid-template-columns:repeat(5,44px); grid-template-rows:repeat(2,44px); } .tenFrame .cdemon { width:36px; height:36px; } }
 
 /* ---- Number Lab: move things to solve it ---- */
 #labHub { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; width:100%; max-width:440px; margin-top:8px; }
@@ -822,11 +818,18 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 .labItem.eaten svg { display:none; } .labItem.eaten { border:3px dashed rgba(255,255,255,.4); border-radius:50%; }
 /* fair share */
 .labFriend { top:70px; width:66px; height:66px; margin-left:-33px; } .labFriend svg { width:100%; height:100%; }
-.labPlateS { top:142px; width:96px; height:78px; margin-left:-48px; border-radius:20px; background:rgba(255,255,255,.12); }
+.labPlateS { top:142px; width:96px; height:78px; transform:translateX(-50%); border-radius:20px; background:rgba(255,255,255,.12); }
 .labShareN { top:220px; width:80px; margin-left:-40px; text-align:center; font-size:26px; font-weight:900; line-height:1.2; color:#fde047; }
 #labStage .labShare { position:absolute; width:42px; height:42px; margin:-21px 0 0 -21px; transition:left .3s, top .3s, width .2s, height .2s, margin .2s; }
 #labStage .labShare.small { width:26px; height:26px; margin:-13px 0 0 -13px; } #labStage .labShare.labDragging { transition:none; }
-.labShare.small::after { content:''; position:absolute; inset:-5px -1px; } .labShare.half svg { clip-path:inset(0 50% 0 0); } .labShare.half.flip svg { clip-path:inset(0 0 0 50%); }
+.labShare.small::after { content:''; position:absolute; inset:-5px -1px; } 
+#labStage .labShare > svg { position:absolute; left:50%; top:50%; width:var(--z,100%); height:var(--z,100%); transform:translate(-50%,-50%); overflow:visible; pointer-events:none; }
+.labWith { display:flex; align-items:center; justify-content:center; gap:4px; font-size:30px; } #labAns .labWith svg { width:36px; height:36px; margin:0; } .labWith.on { background:rgba(74,222,128,.6) !important; }
+#labCutter { inset:0; z-index:15; background:rgba(26,11,61,.88); border-radius:inherit; touch-action:none; animation:labIn .3s; }
+#labCutter .big { position:absolute; left:50%; top:52%; width:200px; height:200px; margin:-100px 0 0 -100px; }
+#labCutter .big > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+#labCutter line { stroke:#fff; stroke-width:5; stroke-linecap:round; stroke-dasharray:9 11; } #labCutter line.cut { stroke:#4a2408; stroke-width:7; stroke-dasharray:none; }
+#labCutter .knife { position:absolute; width:27px; height:130px; margin:-130px 0 0 -13px; transform-origin:50% 100%; transform:rotate(24deg); pointer-events:none; } #labCutter .knife.bob { animation:labNudge 1.3s ease-in-out infinite; }
 .labTrain .labItem.eaten { border:0; visibility:hidden; }
 /* rocket */
 #labRocket { left:50%; top:8px; transform:translateX(-50%); transition:transform 1.3s cubic-bezier(.6,-.2,.9,.4); display:flex; flex-direction:column; align-items:center; }
@@ -1231,7 +1234,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.23', APP_DATE='23 Dec 2026';
+const APP_VERSION='3.24', APP_DATE='24 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -3322,11 +3325,22 @@ const K_CUT={
   'cut:tamago':{img:'tamago_whole',w:220,h:126,hor:1,at:[.25,.5,.75],say:'Slice the egg!'},
   'half:egg':{img:'egg_whole',w:180,h:134,hor:0,at:[.5],say:'Cut the egg in half!'},
   'cut:onion':{img:'onion_whole',w:276,h:88,hor:0,at:[.2,.4,.6,.8],say:'Chop the spring onions!'},
+  'cut:naruto':{img:'naruto_whole',w:250,h:131,hor:0,at:[.25,.5,.75],say:'Slice the fish cake!'},
+  'cut:pork':{img:'pork_whole',w:270,h:80,hor:0,at:[.25,.5,.75],say:'Slice the pork!'},
+  'cut:tofu':{img:'tofu_whole',w:260,h:70,hor:0,at:[.25,.5,.75],say:'Cut the tofu!'},
+  'cut:carrot':{img:'carrot_whole',w:290,h:73,hor:0,at:[.2,.4,.6,.8],say:'Slice the carrot!'},
   'slice':{img:'roll',w:300,h:78,hor:0,at:[1/6,2/6,3/6,4/6,5/6],say:'Cut the roll into six pieces!'},
 };
-const K_TOPS=['naruto','corn','greens','mush','prawn'];
+// ramen toppings, one and many; every bowl gets one that has to be cut first (K_CHOP) and one that goes straight in
+const K_TOP={naruto:['fish cake','fish cakes'], pork:['slice of pork','slices of pork'], tofu:['piece of tofu','pieces of tofu'], carrot:['carrot slice','carrot slices'],
+  corn:['piece of corn','pieces of corn'], greens:['bunch of greens','bunches of greens'], mush:['mushroom','mushrooms'], prawn:['prawn','prawns'], tempura:['crunchy prawn','crunchy prawns'],
+  nori:['sheet of seaweed','sheets of seaweed'], broc:['piece of broccoli','pieces of broccoli'], crab:['crab stick','crab sticks'], dump:['dumpling','dumplings'],
+  bamboo:['bamboo shoot','bamboo shoots'], sprouts:['bunch of bean sprouts','bunches of bean sprouts'], ball:['fish ball','fish balls']};
+const K_CHOP=['naruto','pork','tofu','carrot'];
+const kTopArt=t=>t==='onion'?'k/onion_chop':t==='nori'?'k/nori':'f/'+t;
+const kAmount=t=>`${kc.need[t]} ${K_TOP[t][kc.need[t]===1?0:1]}`;
 const K_ORDER={ramen:'ramen',sushi:'sushi plate'};
-let kc=null, kGen=0, kEls={}, kRaf=0, kTilt=null, kLast=0;
+let kc=null, kGen=0, kEls={}, kRaf=0, kTilt=null, kJolt=0, kLast=0, kWas=[];   // kTilt stays null until the phone's motion sensor has really answered
 const kOn=g=>g===kGen && $('scr-kitchen').classList.contains('active');
 const kLater=(ms,f)=>{ const g=kGen; setTimeout(()=>{ if(kOn(g)) f(); },ms); };
 const kTell=t=>{ $('kSay').textContent=t; say(t); };
@@ -3341,7 +3355,7 @@ function startKitchen(kind){
 }
 function kNew(kind){
   kGen++; cancelAnimationFrame(kRaf); kEls={}; $('kStage').querySelectorAll('.kS').forEach(e=>e.remove()); $('kGirlB').className='';
-  kc={kind,i:0,busy:true,held:null,cells:{},lumps:[],laid:[],cuts:[],roll:0,slices:[],stir:0,ang:0,fill:0,tilt:0,finger:0,spill:[],tops:[],got:{},seeds:[],path:0,nudge:false};
+  kc={kind,i:0,busy:true,held:null,cells:{},lumps:[],laid:[],cuts:[],roll:0,slices:[],stir:0,ang:0,fill:0,tilt:0,finger:0,spill:[],tops:[],got:{},seeds:[],path:0,nudge:false,wob:0};
   let order;
   if(kind==='sushi'){
     const f=shuffle(Object.keys(K_FILL)).slice(0,2).sort((a,b)=>Object.keys(K_FILL).indexOf(a)-Object.keys(K_FILL).indexOf(b)); kc.want=f;
@@ -3349,28 +3363,39 @@ function kNew(kind){
     order=`Can I have sushi with ${K_FILL[f[0]].nm} and ${K_FILL[f[1]].nm} please?`;
     $('kOrder').innerHTML=f.map(x=>`<img src="pics/k/${K_FILL[x].strips}.webp" alt="">`).join('');
   } else {
-    const t=K_TOPS[rndInt(0,K_TOPS.length-1)], n=rndInt(1,4); kc.top=t; kc.need={egg:2,onion:1,[t]:n};
-    kc.steps=['boil','stir','pour','noodles','half:egg','cut:onion','tops','shake','serve'];
-    order="Let's make ramen!"; kc.ask=`Can I have ${n} ${FOODS[t].name}${n>1 && t!=='corn' && t!=='greens'?'s':''} in my ramen please?`;
-    $('kOrder').innerHTML=`<b>${n}</b><img src="pics/f/${t}.webp" alt="">`;
+    const pick=a=>a[rndInt(0,a.length-1)], fresh=a=>a.filter(x=>!kWas.includes(x));
+    kc.top=pick(fresh(K_CHOP)); kc.top2=pick(fresh(Object.keys(K_TOP).filter(x=>!K_CHOP.includes(x)))); kWas=[kc.top,kc.top2];
+    kc.need={egg:2,onion:1,[kc.top]:rndInt(1,3),[kc.top2]:rndInt(1,3)};
+    kc.steps=['boil','stir','pour','noodles','half:egg','cut:'+kc.top,'cut:onion','tops','shake','serve'];
+    order="Let's make ramen!"; kc.ask=`Can I have ${kAmount(kc.top)} in my ramen please?`;
   }
   kPips(); kDraw(); kTell(order);
   kLater(kind==='ramen'?1900:3600,()=>{ kc.busy=false; kAsk(); });
 }
 // the topping order only comes up when it is time for toppings
-function kPips(){ $('kOrder').style.display=kc.kind==='ramen' && kStep()!=='tops'?'none':''; $('kPips').innerHTML=kc.steps.map((_,i)=>`<i class="${i<kc.i?'ok':i===kc.i?'on':''}"></i>`).join(''); }
+function kPips(){
+  const t=kStep()==='tops' && kAsking(); $('kOrder').style.display=kc.kind==='ramen' && !t?'none':'';
+  if(t) $('kOrder').innerHTML=`<b>${kc.need[t]}</b><img src="pics/${kTopArt(t)}.webp" alt="">`;
+  $('kPips').innerHTML=kc.steps.map((_,i)=>`<i class="${i<kc.i?'ok':i===kc.i?'on':''}"></i>`).join('');
+}
+// toppings step: what she is asking for now (her two special ones, then the eggs, then the spring onions)
+const kAsking=()=>[kc.top,kc.top2,'egg','onion'].find(t=>(kc.got[t]||0)<kc.need[t]);
+function kAskTopping(){
+  const t=kAsking(); if(!t) return; kPips();
+  kTell(t==='egg' ? 'Now can I have 2 eggs please?' : t==='onion' ? 'Now some spring onions please!' : t===kc.top2 ? `Now can I have ${kAmount(t)} please?` : kc.ask);
+}
 function kAskText(){
   const s=kStep(), a=kArg(); if(K_CUT[s]) return K_CUT[s].say;
   if(s==='lay:'+a) return `Put the ${K_FILL[a].nm} on the rice!`;
   return {nori:'Put the seaweed on the mat!', rice:'Scoop the rice onto the seaweed!', spread:'Rub the rice to spread it out!', 'stone:avo':'Pull out the big stone!',
     roll:'Push up to roll it!', plate:'Put the sushi on the plate!', serve:'Yum! Give it to me!',
-    boil:'Drop the noodles in the pot!', stir:'Stir round and round!', pour:'Tip slowly to pour the soup!', wipe:'Oops! Wipe up the spill!', noodles:'Put the noodles in the bowl!',
-    tops:'Now put the toppings in! '+kc.ask, shake:'Shake on the sesame seeds!'}[s];
+    boil:'Drop the noodles in the pot!', stir:'Stir round and round!', pour:kTilt!==null ? 'Tip the phone slowly to pour the soup!' : 'Tip slowly to pour the soup!', wipe:'Oops! Wipe up the spill!', noodles:'Put the noodles in the bowl!',
+    tops:'Now put the toppings in! '+kc.ask, shake:kTilt!==null ? 'Shake the phone to put on the sesame seeds!' : 'Shake on the sesame seeds!'}[s];
 }
 function kAsk(){ if(kc && !kc.busy) kTell(kAskText()); }
 function kNext(wait){
   kc.busy=true; kc.held=null; sDing(); kDraw();
-  kLater(wait||800,()=>{ kc.i++; kc.busy=false; kc.cuts=[]; kc.path=0; kc.held=null; kPips(); kDraw(); kAsk(); if(kStep()==='pour') kPourLoop(); });
+  kLater(wait||800,()=>{ kc.i++; kc.busy=false; kc.cuts=[]; kc.path=0; kc.held=null; kPips(); kDraw(); kAsk(); if(kStep()==='pour' || kStep()==='shake') kMoveLoop(); });
 }
 
 /* ---- pictures ---- */
@@ -3403,7 +3428,7 @@ function kBowl(cx,cy,w,o={}){
   if(f>.02){ const s=.5+.45*f, y=oy+h*.09*(1-f); kEll('broth',cx,y,w*.46*s,h*.2*s,'#e39a2d',{live:1}); kEll('shine',cx-w*.1*s,y-h*.05*s,w*.16*s,h*.035*s,'#ffd98a',{o:.7,live:1}); }
   if(o.line) kEll('line',cx,oy+h*.013,w*.46*.88,h*.2*.88,'none',{ring:1,live:1});
   if(kc.nood) kImg('noodB','noodles',cx,oy+h*.02,w*.66,h*.3,{live:o.live});
-  kc.tops.forEach((t,i)=>{ const a=[[-.22,-.05],[.22,-.05],[0,.05],[-.08,-.09],[.1,-.1],[-.24,.05],[.24,.05]][i%7], sz=w*.22; kImg('top'+i,t==='onion'?'onion_chop':'f/'+t,cx+a[0]*w,oy+a[1]*h-sz*.12,sz,t==='onion'?sz*.82:sz,{live:o.live}); });
+  kc.tops.forEach((t,i)=>{ const a=[[-.22,-.05],[.22,-.05],[0,.05],[-.08,-.09],[.1,-.1],[-.24,.05],[.24,.05],[-.12,.07],[.13,.07]][i%9], sz=w*.22; kImg('top'+i,kTopArt(t),cx+a[0]*w,oy+a[1]*h-sz*.12,sz,t==='onion'?sz*.82:sz,{live:o.live}); });
   kc.seeds.forEach((s,i)=>kEll('sd'+i,cx+s.x*w,oy+s.y*h,w*.012,w*.008,'#fff3cf',{live:o.live}));
 }
 function kPuddles(){ kc.spill.forEach((p,i)=>kEll('pud'+p.id,p.x,p.y,p.r,p.r*.42,'#e39a2d',{o:.9*p.o})); }
@@ -3420,6 +3445,7 @@ function kSprites(){
       else if(s==='cut:onion') kImg('h1','onion_chop',180,160,170,140);
       else if(s==='half:avo') kAvo();
       else if(s==='slice') for(let i=0;i<6;i++) kImg('mk'+i,kMaki(),48+i*53,160,56,56);
+      else if(s==='cut:'+kc.top) for(let i=0;i<3;i++) kImg('h'+i,kTopArt(kc.top),84+i*96,160,92,92);
       else kImg('h1',K_FILL[a].strips,180,160,210,144);
     } else kCutThing(K_CUT[s]);
     kKnife(); return kL;
@@ -3444,18 +3470,25 @@ function kSprites(){
         const t=kc.tilt*Math.PI/180, L={x:165,y:118}, ox=90, oy=18, f=kFlow();
         if(f>0) kLine('stream',L.x-2,L.y+2,L.x-6-Math.max(0,kc.tilt-38)*3.2,262,'#e39a2d',4+f*26);
         kImg('pan','soup_pan',L.x+ox*Math.cos(t)+oy*Math.sin(t),L.y-ox*Math.sin(t)+oy*Math.cos(t),180,93,{r:-kc.tilt,live:1});
-        if(kc.tilt<4 && kc.fill<.1 && !kc.busy) kTxt('up','⬆',326,60,{big:1,bob:1});
+        if(kTilt!==null){ if(kc.tilt<10 && kc.fill<.86 && !kc.busy) kImg('phone','phone',316,262,50,92,{r:-20-20*kc.wob,live:1}); }
+        else if(kc.tilt<4 && kc.fill<.1 && !kc.busy) kTxt('up','⬆',326,60,{big:1,bob:1});
       } else if(H) kImg('cloth','cloth',H.x,H.y,96,76,{live:1}); else if(!kc.busy) kImg('cloth','cloth',300,190,96,76);
       break; }
     case 'noodles': kImg('pot','pot',96,112,186,169); kBowl(212,300,240); if(!kc.nood) kPick('nd','noodles',96,78,112,52); break;
     case 'tops': kBowl(180,126,270); kTray().forEach(t=>{ const left=(kc.need[t.id]||0)-(kc.got[t.id]||0); if(H && H.k==='s_'+t.id) kImg('hold',t.img,H.x,H.y,66,t.h*1.1,{live:1}); if(left>0) kImg('s_'+t.id,t.img,t.x,318,60,t.h); kTxt('n_'+t.id,left>0?`${kc.got[t.id]||0} / ${kc.need[t.id]}`:'✓',t.x,372,{ok:left<=0}); }); break;
-    case 'shake': kBowl(180,220,300); H ? kImg('shaker','shaker',H.x+18,H.y-40,92,116,{live:1,r:kc.path%28<14?-7:7}) : kc.busy || kImg('shaker','shaker',250,70,92,116); break;
+    case 'shake': kBowl(180,220,300);
+      if(kTilt!==null){
+        if(!kc.busy || kc.path>0) kImg('shaker','shaker',200,76,104,131,{live:1,r:kc.path%28<14?-9:9});
+        if(kc.path<60 && !kc.busy) kImg('phone','phone',316+12*kc.wob,76,50,92,{r:9*kc.wob,live:1});
+        break;
+      }
+      H ? kImg('shaker','shaker',H.x+18,H.y-40,92,116,{live:1,r:kc.path%28<14?-7:7}) : kc.busy || kImg('shaker','shaker',250,70,92,116); break;
     case 'serve': { const x=H?H.x:kc.eaten?120:262, y=H?H.y:kc.eaten?190:300, sc=kc.eaten?.3:.62; kc.kind==='sushi' ? kPlate(x,y,sc,!!H) : kBowl(x,y,250*sc,{live:!!H}); break; }
   }
   return kL;
 }
 function kAvo(){ kImg('avo','avo_clean',180,160,226,166); const H=kc.held; if(!kc.stoneOut) H ? kImg('stone','avo_stone',H.x,H.y,86,86,{live:1}) : kImg('stone','avo_stone',153,160,82,82); }
-const kTray=()=>[{id:'egg',img:'f/egg',x:70,h:60},{id:'onion',img:'onion_chop',x:180,h:49},{id:kc.top,img:'f/'+kc.top,x:290,h:60}];
+const kTray=()=>[{id:'egg',img:'f/egg',x:48,h:60},{id:'onion',img:'onion_chop',x:136,h:49},{id:kc.top,img:kTopArt(kc.top),x:224,h:60},{id:kc.top2,img:kTopArt(kc.top2),x:312,h:60}];
 function kDraw(){
   if(!kc) return; $('kGirlB').className=kStep()==='serve'?'on':''; const st=$('kStage'), seen={};
   kSprites().forEach((s,i)=>{
@@ -3480,7 +3513,8 @@ function kDraw(){
 const near=(x,y,cx,cy,r)=>Math.hypot(x-cx,y-cy)<r;
 function kDown(x,y){
   if(!kc || kc.busy) return; const s=kStep(), a=kArg(), hold=k=>{ kc.held={k,x,y,x0:x,y0:y}; sPop(); };
-  if(K_CUT[s]) return hold('knife');
+  if(K_CUT[s]){ hold('knife'); kc.held.p0=K_CUT[s].hor?x-180:y-160; return; }
+  if(kTilt!==null && (s==='pour' || s==='shake')){ kc.held={k:'none',x,y,x0:x,y0:y}; return; }     // fingers do nothing here: she has to move the phone
   switch(s.split(':')[0]){
     case 'nori': return near(x,y,180,338,75) && hold('nori');
     case 'rice': return near(x,y,180,334,85) && hold('scoop');
@@ -3494,20 +3528,20 @@ function kDown(x,y){
     case 'pour': kc.held={k:'pan',x,y,y0:y}; return;
     case 'wipe': return hold('cloth');
     case 'noodles': return near(x,y,96,85,90) && hold('nd');
-    case 'tops': { const t=kTray().find(t=>near(x,y,t.x,325,54) && (kc.got[t.id]||0)<kc.need[t.id]); return t && hold('s_'+t.id); }
+    case 'tops': { const t=kTray().find(t=>near(x,y,t.x,325,50) && (kc.got[t.id]||0)<kc.need[t.id]); return t && hold('s_'+t.id); }
     case 'shake': return hold('shaker');
     case 'serve': return near(x,y,262,300,110) && hold('dish');
   }
 }
 function kMove(x,y){
-  const H=kc && kc.held; if(!H || kc.busy) return; const d=Math.hypot(x-H.x,y-H.y), px=H.x, s=kStep(); H.x=x; H.y=y;
-  if(K_CUT[s]) kSwipe(K_CUT[s],H);
+  const H=kc && kc.held; if(!H || kc.busy) return; const d=Math.hypot(x-H.x,y-H.y), px=H.x, py=H.y, s=kStep(); H.x=x; H.y=y;
+  if(K_CUT[s]) kSwipe(K_CUT[s],H,px,py);
   else if(s==='spread') kRub(x,y);
   else if(s==='roll'){ kc.roll=clamp(Math.max(kc.roll,H.p0+(H.y0-y)/170),0,1); if(kc.roll>=1){ kNext(700); } }
   else if(s==='stir'){ if(near(x,y,180,140,130)){ kc.stir+=d; kc.ang+=d/45; if(Math.floor(kc.stir/160)!==Math.floor((kc.stir-d)/160)) tone(300+Math.random()*200,0,.07,'sine',.1); if(kc.stir>1100) return kNext(); } }
-  else if(s==='pour') kc.finger=clamp((H.y0-y)*.42,0,78);
+  else if(s==='pour' && kTilt===null) kc.finger=clamp((H.y0-y)*.42,0,78);
   else if(s==='wipe'){ kc.spill.forEach(p=>{ if(near(x,y,p.x,p.y,48)) p.o-=d/130; }); const n=kc.spill.length; kc.spill=kc.spill.filter(p=>p.o>.1); if(kc.spill.length<n) sPop(); if(!kc.spill.length) return kNext(); }
-  else if(s==='shake' && near(x,y,180,170,150)) kShake(d);
+  else if(s==='shake' && kTilt===null && near(x,y,180,170,150)) kShake(d);
   kDraw();
 }
 function kShake(d){
@@ -3521,15 +3555,25 @@ function kRub(x,y){
   if(Object.keys(kc.cells).length>=38){ for(let i=0;i<42;i++) kc.cells[i]=1; return kNext(); }
   kDraw();
 }
-// a swipe most of the way across cuts at the nearest dotted line
-function kSwipe(c,H){
-  if(H.cut) return; const dx=Math.abs(H.x-H.x0), dy=Math.abs(H.y-H.y0);
-  const len=c.hor?dx:dy, need=(c.hor?c.w:c.h)*.55, mx=(H.x+H.x0)/2, my=(H.y+H.y0)/2;
-  if(len<need || (c.hor?dy>dx:dx>dy) || Math.abs(mx-180)>c.w/2+20 || Math.abs(my-160)>c.h/2+50) return;
-  const f=c.hor?(my-160)/c.h+.5:(mx-180)/c.w+.5, left=c.at.filter(a=>!kc.cuts.includes(a)).sort((a,b)=>Math.abs(a-f)-Math.abs(b-f));
-  if(!left.length) return; H.cut=true; kc.cuts.push(left[0]); sZap();
+/* Cutting, without ever having to lift the finger: a swipe through the dotted lines cuts every line it crosses,
+   and a swipe along a line (then back along the next, like a zigzag) cuts the nearest one each time. */
+function kSwipe(c,H,px,py){
+  // u runs along the dotted lines, v goes across them, both measured from the middle of the food
+  const U=(x,y)=>c.hor?x-180:y-160, V=(x,y)=>c.hor?y-160:x-180, u=U(H.x,H.y), v=V(H.x,H.y), pu=U(px,py), pv=V(px,py), long=c.hor?c.w:c.h, wide=c.hor?c.h:c.w;
+  // turned round: a new stroke starts at the turning point (p0 is the furthest point of this stroke)
+  const u0=U(H.x0,H.y0), way=H.p0>=u0?1:-1;
+  if(H.cut || Math.abs(H.p0-u0)>12){
+    if((H.p0-u)*way>12){ if(c.hor){ H.x0=H.p0+180; H.y0=H.y; } else { H.y0=H.p0+160; H.x0=H.x; } H.p0=u; H.cut=false; } else if((u-H.p0)*way>0) H.p0=u;
+  } else H.p0=u;
+  const s0=U(H.x0,H.y0), t0=V(H.x0,H.y0), along=Math.abs(u-s0), over=Math.abs(v-t0), mid=(v+t0)/2, left=c.at.filter(a=>!kc.cuts.includes(a));
+  let hit=[];
+  if(Math.abs(v-pv)>Math.abs(u-pu) && over>along && Math.min(Math.abs(u),Math.abs(pu))<=long/2+20) hit=left.filter(a=>{ const g=(a-.5)*wide; return (pv-g)*(v-g)<=0 && pv!==v; });
+  if(!hit.length && !H.cut && along>=long*.55 && along>=over && Math.abs((u+s0)/2)<=long/2+(c.hor?20:50) && Math.abs(mid)<=wide/2+(c.hor?50:20)){
+    const f=mid/wide+.5; hit=left.sort((a,b)=>Math.abs(a-f)-Math.abs(b-f)).slice(0,1); H.cut=true;
+  }
+  if(!hit.length) return; kc.cuts.push(...hit); sZap();
   if(c.at.length>1) say(NUM_WORDS[kc.cuts.length]);
-  if(left.length===1){ kc.busy=true; kLater(500,()=>{ kc.held=null; kc.after=true; sPop(); kDraw(); kLater(700,()=>{ kNext(500); kLater(480,()=>{ kc.after=false; }); }); }); }
+  if(left.length===hit.length){ kc.busy=true; kLater(500,()=>{ kc.held=null; kc.after=true; sPop(); kDraw(); kLater(700,()=>{ kNext(500); kLater(480,()=>{ kc.after=false; }); }); }); }
 }
 function kUp(x,y){
   const H=kc && kc.held; if(!H) return; kc.held=null; kc.finger=0; if(kc.busy) return kDraw();
@@ -3544,7 +3588,8 @@ function kUp(x,y){
     case 'plate': if(ok(180,132,135)){ kc.slices.push(+H.k.slice(2)); sPop(); say(NUM_WORDS[kc.slices.length]); if(kc.slices.length===6) kNext(1000); } break;
     case 'boil': if(ok(180,120,125)){ kc.nood0=true; tone(260,0,.18,'sine',.2); kNext(500); } break;
     case 'noodles': if(ok(212,280,125)){ kc.nood=true; kNext(); } break;
-    case 'tops': if(ok(180,110,140)){ const id=H.k.slice(2); kc.tops.push(id); kc.got[id]=(kc.got[id]||0)+1; sPop(); say(NUM_WORDS[kc.got[id]]); if(Object.keys(kc.need).every(k=>(kc.got[k]||0)>=kc.need[k])) kNext(1000); } break;
+    case 'tops': if(ok(180,110,140)){ const id=H.k.slice(2); kc.tops.push(id); kc.got[id]=(kc.got[id]||0)+1; sPop(); say(NUM_WORDS[kc.got[id]]); if(!kAsking()) kNext(1000); else if(kc.got[id]>=kc.need[id]) kLater(900,()=>{ if(kStep()==='tops' && !kc.busy) kAskTopping(); }); } break;     // that one is done: ask for the next
+    case 'pour': case 'shake': if(kTilt!==null && (s==='shake' || kc.fill<.1)) kAsk(); break;       // she touched it: say what to do again
     case 'serve': if(ok(120,170,130)) return kEat(); break;
   }
   kDraw();
@@ -3559,21 +3604,28 @@ function kEat(){
   });
 }
 
-/* ---- pouring: tilt the phone (left side down) or push a finger up; past 48 degrees it splashes out ---- */
+/* ---- pouring: tilt the phone (left side down), past 48 degrees it splashes out; sesame: shake the phone.
+   Only something without a motion sensor (a computer, or motion not allowed) lets a finger do it. ---- */
 const kFlow=()=>kc.tilt>14 ? Math.min(1,(kc.tilt-14)/50) : 0;
 function kAskMotion(){
-  const on=()=>{ if(kTilt===null){ kTilt=0; addEventListener('deviceorientation',e=>{ if(e.gamma===null || e.beta===null) return; const b=e.beta*Math.PI/180, g=e.gamma*Math.PI/180; kTilt=Math.asin(clamp(-Math.cos(b)*Math.sin(g),-1,1))*180/Math.PI; }); } };
+  const on=()=>{ if(!kAskMotion.on){ kAskMotion.on=true; addEventListener('deviceorientation',e=>{ if(e.gamma===null || e.beta===null) return; const b=e.beta*Math.PI/180, g=e.gamma*Math.PI/180; kTilt=Math.asin(clamp(-Math.cos(b)*Math.sin(g),-1,1))*180/Math.PI; });
+    addEventListener('devicemotion',e=>{ const a=e.acceleration, w=e.accelerationIncludingGravity; if(a && a.x!=null) kJolt=Math.hypot(a.x,a.y,a.z)/9.81; else if(w && w.x!=null) kJolt=Math.abs(Math.hypot(w.x,w.y,w.z)/9.81-1); }); } };
   try{ if(typeof DeviceOrientationEvent==='undefined') return; if(DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') on(); }).catch(()=>{}); else on(); }catch(_){}
 }
-function kPourLoop(){
-  const g=kGen; kLast=performance.now(); let told=0, puff=0;
+function kMoveLoop(){
+  const g=kGen; kLast=performance.now(); const st=kStep();
   const tick=now=>{
-    if(!kOn(g) || kStep()!=='pour' || kc.busy) return; const dt=Math.min(.05,(now-kLast)/1000); kLast=now;
-    kPour(dt,now); if(!kc.busy){ kDraw(); kRaf=requestAnimationFrame(tick); }
+    if(!kOn(g) || kStep()!==st || kc.busy) return; const dt=Math.min(.05,(now-kLast)/1000); kLast=now;
+    st==='pour' ? kPour(dt,now) : kShakeTick(dt,now); if(!kc.busy){ kDraw(); kRaf=requestAnimationFrame(tick); }
   };
   kc.told=0; kc.puff=0; kRaf=requestAnimationFrame(tick);
 }
+function kShakeTick(dt,now){
+  if(kTilt===null) return; if(kc.path<60) kc.wob=Math.sin(now/62);
+  if(kJolt>.35) kShake(Math.min(2.5,kJolt)*230*dt);      // about three seconds of proper shaking
+}
 function kPour(dt,now){
+  if(kTilt!==null && kc.tilt<10) kc.wob=Math.sin(now/333);
   const want=clamp(Math.max(kc.finger,kTilt||0),0,78); kc.tilt+=(want-kc.tilt)*Math.min(1,dt*8);
   const f=kFlow(); kc.fill=Math.min(1.1,kc.fill+f*.45*dt);
   const fast=kc.tilt>48, over=kc.fill>1.05 && f>0;
@@ -3649,24 +3701,23 @@ function pickLetter(btn,l){
 }
 
 /* ================= COUNTING =================
-   Three ways to see a number: loose things to count one by one, a ten frame (how many
-   full, how many to go: the start of number bonds), and dice dots to know at a glance. */
+   Two ways to see a number: loose things to count one by one, and dice dots to know at a glance.
+   (The ten frame was taken out on 24 Dec 2026: never bring it back.) */
 let countTarget, countMode;
 const DICE_DOTS={1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
-const COUNT_SAY={scatter:'Count the little demons! How many can you see?', frame:'How many demons?', dice:'How many dots can you see?'};
+const COUNT_SAY={scatter:'Count the little demons! How many can you see?', dice:'How many dots can you see?'};
 function startCount(){ go('count'); nextCount(); }
 function nextCount(){
   $('feedback2').textContent='';
   const last=countTarget;
-  countMode=['scatter','frame','dice'][Math.floor(Math.random()*3)];
+  countMode=Math.random()<.5?'scatter':'dice';
   do{ countTarget=1+Math.floor(Math.random()*(countMode==='dice'?6:10)); }while(countTarget===last);
   const imp=i=>`<span class="cdemon" style="animation-delay:${i*.13}s">${impSVG(IMP_COLS[i%6])}</span>`;
   let f='';
   if(countMode==='scatter') for(let i=0;i<countTarget;i++) f+=imp(i);
-  else if(countMode==='frame') f='<div class="tenFrame">'+Array.from({length:10},(_,i)=>`<span>${i<countTarget?imp(i):''}</span>`).join('')+'</div>';
   else f='<div class="dice">'+Array.from({length:9},(_,i)=>`<i class="${DICE_DOTS[countTarget].includes(i)?'on':''}"></i>`).join('')+'</div>';
   $('countField').innerHTML=f;
-  $('countPrompt').textContent = countMode==='dice' ? 'How many dots?' : countMode==='frame' ? 'How many demons?' : 'How many little demons?';
+  $('countPrompt').textContent = countMode==='dice' ? 'How many dots?' : 'How many little demons?';
   // the other answers are close by, so it takes real counting to tell them apart
   const max=countMode==='dice'?6:10, opts=new Set([countTarget]);
   while(opts.size<3){ const n=countTarget+[-2,-1,1,2][Math.floor(Math.random()*4)]; if(n>=1 && n<=max) opts.add(n); }
@@ -3763,6 +3814,15 @@ const LAB_MAX=[5,7,10,12];                                   // biggest number a
 const labTop=()=>Date.now()>=new Date(2027,4,1) ? 4 : 3;     // past ten opens in May 2027
 const cubeSVG=c=>`<svg viewBox="0 0 40 40"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="${c}" stroke="rgba(0,0,0,.28)" stroke-width="2"/><rect x="6" y="5" width="28" height="9" rx="4.5" fill="#fff" opacity=".35"/><circle cx="20" cy="24" r="7" fill="#fff" opacity=".2"/></svg>`;
 const COOKIE_SVG=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#d99a4e" stroke="#a86a2a" stroke-width="2"/><circle cx="13" cy="14" r="3" fill="#5b3216"/><circle cx="25" cy="11" r="2.6" fill="#5b3216"/><circle cx="28" cy="22" r="3.2" fill="#5b3216"/><circle cx="17" cy="25" r="2.8" fill="#5b3216"/><circle cx="10" cy="22" r="2" fill="#5b3216"/><circle cx="23" cy="31" r="2.4" fill="#5b3216"/></svg>`;
+const LAB_FRIENDS=['#4ade80','#38bdf8','#f472b6','#fbbf24','#a78bfa'];
+const labFriends=()=>[2,3,4,5].includes(S.labFriends)?S.labFriends:2;
+function labShareWith(n){ if(!lab || lab.kind!=='share' || n===lab.f) return; sPop(); S.labFriends=n; save(); labNext('share'); }
+/* Slice number `piece` of a cookie cut into `of`: in the middle of its own space, or (spread) a little out from where it was. */
+function labSlice(piece,of,spread){
+  const turn=2*Math.PI/of, mid=-Math.PI/2-(piece-.5)*turn, p=a=>`${20+18.6*Math.cos(a)} ${20+18.6*Math.sin(a)}`, out=spread?-3:of===2?8.8:10.8, id='ls'+(labSlice.n=(labSlice.n||0)+1);
+  const d=`M20 20 L${p(mid-turn/2)} A18.6 18.6 0 0 1 ${p(mid+turn/2)} Z`;
+  return `<svg viewBox="0 0 40 40" class="slice"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g transform="translate(${-Math.cos(mid)*out} ${-Math.sin(mid)*out})"><g clip-path="url(#${id})">${COOKIE_SVG}</g><path d="${d}" fill="none" stroke="#a86a2a" stroke-width="1.6" stroke-linejoin="round"/></g></svg>`;
+}
 const LAB_COLS=['#a855f7','#fb923c'];
 const PLANET_COLS=['#f472b6','#38bdf8','#fb923c','#a78bfa','#34d399','#f87171'];
 const sadImp=c=>impSVG(c).replace('M22 39 Q30 46 38 39','M22 43 Q30 36 38 43').replace(/<path d="M(24|36) 39[^>]*>/g,'');
@@ -3804,7 +3864,7 @@ function labNext(kind){
   do{ p=LABG[kind].pick(max,floor); }while(JSON.stringify(p)===labLast[kind] && ++tries<20);
   labLast[kind]=JSON.stringify(p);
   lab={kind,max,...p,step:0,n:0,tries:0,helped:false,done:false,busy:false};
-  $('labPlay').classList.toggle('noAns',kind==='hop'||kind==='share');
+  $('labPlay').classList.toggle('noAns',kind==='hop');
   $('labStage').className=''; $('labStage').innerHTML=''; $('labEq').innerHTML=''; $('labAns').innerHTML='';
   LABG[kind].make();
   labSpeak();
@@ -3958,70 +4018,107 @@ const LABG={
     },
     tell(){ labEq(lab.a,'−',lab.b,lab.ans,true); return sumTell({minus:true,a:lab.a,b:lab.b,ans:lab.ans}); }
   },
-  /* fair shares: hand the cookies out so every friend has the same; an odd one gets cut in half */
+  /* fair shares with 2, 3, 4 or 5 demons (her choice is kept). One cookie left over comes up big and she cuts it
+     along the dotted lines into halves, thirds, quarters or fifths. Amounts are counted in whole slices. */
   share:{
     pick(max){
-      const o=max===5?[[2,2],[2,4],[3,3]]:max===7?[[2,4],[2,6],[3,3],[3,6]]:[[2,3],[2,5],[2,8],[3,6],[3,9]];
-      const [f,a]=o[rndInt(0,o.length-1)]; return {f,a,ans:a/f};
+      const f=labFriends(), o={2:[[2,3,4],[3,4,6],[3,5,8]],3:[[1,3,4,6],[4,6,7],[6,7,9,10]],4:[[1,4,5],[4,5,8],[5,8,9]],5:[[1,5,6],[5,6,10],[6,10,11]]}[f][max===5?0:max===7?1:2];
+      const a=o[rndInt(0,o.length-1)]; return {f,a,ans:Math.floor(a/f)};
     },
     make(){
-      const cols=['#4ade80','#38bdf8','#f472b6'];
-      $('labStage').innerHTML=Array.from({length:lab.f},(_,i)=>`<div class="labFriend" style="left:${this.fx(i)}px" data-c="${cols[i]}"></div><div class="labPlateS" style="left:${this.fx(i)}px"></div><div class="labShareN" style="left:${this.fx(i)}px"></div>`).join('');
-      lab.items=[]; lab.turn=0; for(let i=0;i<lab.a;i++) this.add(-1,false);
-      this.show();
+      $('labStage').innerHTML=Array.from({length:lab.f},(_,i)=>`<div class="labFriend" style="left:${this.fx(i)}px" data-c="${LAB_FRIENDS[i]}"></div><div class="labPlateS" style="left:${this.fx(i)}px;width:${Math.min(98,$('labStage').clientWidth/lab.f-6)}px"></div><div class="labShareN" style="left:${this.fx(i)}px"></div>`).join('');
+      $('labAns').innerHTML=[2,3,4,5].map((n,i)=>`<button class="tile labWith ${n===lab.f?'on':''}" aria-label="Share with ${n} demons" onclick="labShareWith(${n})">${n}${impSVG(LAB_FRIENDS[i])}</button>`).join('');
+      lab.items=[]; lab.turn=0; for(let i=0;i<lab.a;i++) this.add(-1,0);
+      this.show(); if(lab.a===1){ lab.step=1; this.cutter(); }
     },
     fx(i){ return $('labStage').clientWidth*(i+.5)/lab.f; },
-    add(at,half){
-      const el=document.createElement('div'); el.className='labItem labShare'+(half?' half':''); el.innerHTML=COOKIE_SVG; $('labStage').appendChild(el);
-      const it={el,at,half}; lab.items.push(it);
-      labDrag(el,()=>lab && lab.kind==='share' && !lab.done && !lab.busy,(x,y,tap)=>{
-        if(tap){
-          if(it.at>=0) it.at=-1;                                       // tap one on a plate: it goes back
-          else if(lab.step===1 && !it.half) return this.cut(it);
-          else it.at=lab.turn++%lab.f;                                 // tap one on top: deal it to the next friend
-        } else {
+    add(at,piece){
+      const el=document.createElement('div'); el.className='labItem labShare'; el.innerHTML=piece?labSlice(piece,lab.f):COOKIE_SVG; $('labStage').appendChild(el);
+      const it={el,at,piece}; lab.items.push(it);
+      labDrag(el,()=>lab && lab.kind==='share' && !lab.done && !lab.busy && lab.step!==1,(x,y,tap)=>{
+        if(tap) it.at=it.at>=0 ? -1 : this.least();                    // tap one on a plate: it goes back; on top: to whoever has least
+        else {
           const r=$('labStage').getBoundingClientRect();
           it.at=y-r.top<72 ? -1 : Math.max(0,Math.min(lab.f-1,Math.floor((x-r.left)/r.width*lab.f)));
         }
         sPop(); this.show(); this.check();
       });
     },
-    has(i){ return lab.items.reduce((n,t)=>n+(t.at===i?(t.half?.5:1):0),0); },
-    txt(n){ return (Math.floor(n)||(n%1?'':0))+(n%1?'½':''); },
+    has(i){ return lab.items.reduce((n,t)=>n+(t.at===i?(t.piece?1:lab.f):0),0); },     // in slices: a whole cookie is one slice for each friend
+    ids(){ return Array.from({length:lab.f},(_,i)=>i); },
+    least(){ return this.ids().reduce((m,i)=>this.has(i)<this.has(m)?i:m,0); },
+    txt(n){ const w=Math.floor(n/lab.f); return (w||!n?w:'')+({2:['','½'],3:['','⅓','⅔'],4:['','¼','½','¾'],5:['','⅕','⅖','⅗','⅘']}[lab.f][n%lab.f]); },
     show(){
-      const place=(list,cx,y,w,per)=>list.forEach((t,k)=>{ const row=Math.floor(k/per), n=Math.min(per,list.length-row*per); t.el.style.left=(cx+(k%per-(n-1)/2)*w)+'px'; t.el.style.top=(y+row*28)+'px'; t.el.classList.toggle('small',t.at>=0); });
-      const W=$('labStage').clientWidth, top=lab.items.filter(t=>t.at<0); place(top,W/2,34,Math.min(46,(W-20)/Math.max(1,top.length)),12);
+      const W=$('labStage').clientWidth, cw=W/lab.f, top=lab.items.filter(t=>t.at<0);
+      const put=(t,x,y,small)=>{ const z=t.piece?(small?(lab.f>=4?46:36):(lab.f>=4?68:58)):small?26:42; t.el.style.cssText=`left:${x}px;top:${y}px;--z:${z}px`; t.el.classList.toggle('small',small); };
+      const sp=Math.min(46,(W-20)/Math.max(1,top.length)); top.forEach((t,k)=>put(t,W/2+(k-(top.length-1)/2)*sp,34,false));
       for(let i=0;i<lab.f;i++){
-        place(lab.items.filter(t=>t.at===i),this.fx(i),162,28,3);
+        const L=lab.items.filter(t=>t.at===i), per=cw<90?2:3, rows=Math.ceil(L.length/per), down=Math.min(28,54/Math.max(1,rows-1));
+        L.forEach((t,k)=>{ const row=Math.floor(k/per), n=Math.min(per,L.length-row*per); put(t,this.fx(i)+(k%per-(n-1)/2)*29,162+row*down,true); });
         const n=this.has(i); labItems('.labShareN')[i].textContent=n?this.txt(n):'';
-        const f=labItems('.labFriend')[i]; f.innerHTML=n?impSVG(f.dataset.c):sadImp(f.dataset.c);
+        const f=labItems('.labFriend')[i]; if(f._n!==!!n){ f._n=!!n; f.innerHTML=n?impSVG(f.dataset.c):sadImp(f.dataset.c); }
       }
-      $('labEq').textContent=lab.done?'':lab.a;
+      if(!lab.done) $('labEq').textContent=lab.a;
     },
-    even(){ const h=Array.from({length:lab.f},(_,i)=>this.has(i)); return h.every(x=>x===h[0]) && h[0]>0; },
+    even(){ return this.ids().every(i=>this.has(i)===this.has(0)); },
+    fair(n){
+      const w=Math.floor(n/lab.f), part={2:'a half',3:'one third',4:'one quarter',5:'one fifth'}[lab.f];
+      return `Everyone has ${n%lab.f===0 ? plural(w,'cookie') : w ? NUM_WORDS[w]+' and '+part+' cookies' : part+' of a cookie'}! That is fair!`;
+    },
     check(){
       const top=lab.items.filter(t=>t.at<0), turn=lab.chk=(lab.chk||0)+1, now=f=>labLater(700,()=>{ if(lab.chk===turn && !lab.done) f(); });
-      if(lab.step===1 && top.length!==1 && !lab.items.some(t=>t.half)) lab.step=0;
       if(!top.length && this.even()) return now(()=>{
-        const n=this.has(0), w=Math.floor(n); lab.done=true; this.show();
-        $('labEq').innerHTML=`${lab.a}<span class="op">=</span>`+Array(lab.f).fill(`<span class="ok">${this.txt(n)}</span>`).join('<span class="op">+</span>');
-        labWin(`Everyone has ${n%1?NUM_WORDS[w]+' and a half cookies':plural(w,'cookie')}! That is fair!`);
+        const n=this.has(0); lab.done=true; this.show();
+        $('labEq').innerHTML=`<span style="font-size:${n%lab.f===0?.8:{2:1,3:.8,4:.62,5:.54}[lab.f]}em">${lab.a}<span class="op">=</span>`+Array(lab.f).fill(`<span class="ok">${this.txt(n)}</span>`).join('<span class="op">+</span>')+'</span>';
+        labWin(this.fair(n));
       });
       if(!top.length) return now(()=>{ lab.tries++; sNo(); labTell('Is that fair? Someone has more!'); });
-      if(top.length===1 && !top[0].half && lab.f===2 && lab.a%2 && this.even()) now(()=>{ lab.step=1; top[0].el.classList.add('labNudge'); this.sayAsk(); });
+      if(top.length===1 && !top[0].piece && lab.a%lab.f===1 && this.even()) now(()=>{ lab.step=1; this.cutter(); labSpeak(); });
     },
-    sayAsk(){ labTell(this.ask()); },
-    cut(it){
-      it.el.remove(); lab.items.splice(lab.items.indexOf(it),1); this.add(-1,true); this.add(-1,true);
-      lab.items[lab.items.length-1].el.classList.add('flip'); lab.step=2; sZap(); this.show(); labTell('Two halves! Now share them.');
+    /* Cutting: the knife goes along each dotted line, in any order, without having to lift the finger.
+       A line is cut once the knife has been over most of it. Halves and quarters go straight across, thirds and fifths from the middle out. */
+    line(k){ const a=-Math.PI/2-k*2*Math.PI/lab.f, x=Math.cos(a)*92, y=Math.sin(a)*92, o=lab.f%2===0; return [100+x,100+y,o?100-x:100,o?100-y:100]; },
+    lines(){ return lab.f%2===0 ? lab.f/2 : lab.f; },
+    cutter(){
+      lab.sliced=[]; lab.sawn={}; const d=document.createElement('div'); d.id='labCutter';
+      d.innerHTML=`<div class="big"><svg viewBox="0 0 200 200">${COOKIE_SVG.replace('<svg ','<svg x="-2" y="-2" width="204" height="204" ')}${Array.from({length:this.lines()},(_,k)=>{ const [a,b,c,e]=this.line(k); return `<line data-k="${k}" x1="${a}" y1="${b}" x2="${c}" y2="${e}"/>`; }).join('')}</svg><img class="knife bob" src="pics/k/knife.webp" alt=""></div>`;
+      $('labStage').appendChild(d); this.rest();
+      let was=null; const big=d.firstChild, pt=e=>{ const r=big.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*200,(e.clientY-r.top)/r.height*200]; };
+      const go=e=>{ const p=pt(e); this.saw(was||p,p); was=p; };
+      d.addEventListener('pointerdown',e=>{ if(was) return; e.preventDefault(); try{ d.setPointerCapture(e.pointerId); }catch(_){} go(e); });
+      d.addEventListener('pointermove',e=>{ if(was) go(e); });
+      const up=()=>{ was=null; if(lab && lab.step===1 && !lab.busy) this.rest(); }; d.addEventListener('pointerup',up); d.addEventListener('pointercancel',up);
     },
-    ask:()=>lab.step===1 ? 'One left over! Tap it to cut it in half!' : lab.step===2 ? 'Two halves! Now share them.' : 'Give everyone the same!',
+    knife(x,y,bob){ const k=$('labCutter') && $('labCutter').querySelector('.knife'); if(k){ k.style.left=x/2+'%'; k.style.top=y/2+'%'; k.classList.toggle('bob',!!bob); } },
+    // waiting: the tip sits on the lowest end of a dotted line, so the handle is never off the top
+    rest(){ const e=Array.from({length:this.lines()},(_,i)=>i).filter(i=>!lab.sliced.includes(i)).flatMap(i=>{ const l=this.line(i); return [l.slice(0,2),l.slice(2)]; }).sort((a,b)=>b[1]-a[1])[0]; if(e) this.knife(...e,true); },
+    saw([x1,y1],[x2,y2]){
+      if(!lab || lab.kind!=='share' || lab.step!==1 || lab.busy || lab.done) return; this.knife(x2,y2);
+      const vx=x2-x1, vy=y2-y1, len=Math.max(.001,vx*vx+vy*vy);
+      for(let k=0;k<this.lines();k++){
+        if(lab.sliced.includes(k)) continue; const [a,b,c,e]=this.line(k), got=lab.sawn[k]=lab.sawn[k]||new Set();
+        for(let n=0;n<8;n++){ const f=(n+.5)/8, x=a+(c-a)*f, y=b+(e-b)*f, t=clamp(((x-x1)*vx+(y-y1)*vy)/len,0,1); if(Math.hypot(x1+vx*t-x,y1+vy*t-y)<20) got.add(n); }
+        if(got.size>=6) this.slice(k);
+      }
+    },
+    slice(k){
+      if(lab.sliced.includes(k)) return; lab.sliced.push(k); sZap(); const d=$('labCutter'); d.querySelector(`[data-k="${k}"]`).classList.add('cut');
+      if(lab.sliced.length<this.lines()) return;
+      lab.busy=true; labLater(250,()=>{ sDing(); d.firstChild.innerHTML=Array.from({length:lab.f},(_,i)=>labSlice(i+1,lab.f,true)).join(''); });
+      labLater(1250,()=>{
+        d.remove(); const it=lab.items.find(t=>t.at<0 && !t.piece); it.el.remove(); lab.items.splice(lab.items.indexOf(it),1);
+        for(let i=1;i<=lab.f;i++) this.add(-1,i); lab.step=2; lab.busy=false; this.show(); labSpeak();
+      });
+    },
+    ask:()=>lab.step===1 ? `${lab.a===1?'Only one cookie':'One left over'}! Cut it ${{2:'in half',3:'into thirds',4:'into quarters',5:'into fifths'}[lab.f]}!`
+      : lab.step===2 ? `${{2:'Two halves',3:'Three thirds',4:'Four quarters',5:'Five fifths'}[lab.f]}! Now share them.` : 'Give everyone the same!',
     hint(){
-      const top=lab.items.filter(t=>t.at<0), ids=Array.from({length:lab.f},(_,i)=>i), least=ids.reduce((m,i)=>this.has(i)<this.has(m)?i:m,0), most=ids.reduce((m,i)=>this.has(i)>this.has(m)?i:m,0);
-      if(lab.step===1 && top.length===1) return this.cut(top[0]);
+      if(lab.step===1){ for(let k=0;k<this.lines();k++) if(!lab.sliced.includes(k)){ this.slice(k); if(!lab.busy) this.rest(); return; } return; }
+      const top=lab.items.filter(t=>t.at<0), least=this.least(), most=this.ids().reduce((m,i)=>this.has(i)>this.has(m)?i:m,0);
       labTell(top.length ? 'Give one to each friend, then go around again.' : 'Move one to the friend who has less.');
-      const it=top[0] || lab.items.find(t=>t.at===most);
-      if(top.length) it.at=least; else it.at=lab.a%2 && lab.f===2 && !lab.items.some(t=>t.half) ? -1 : least;
+      // a whole one only when they are more than a cookie apart, else a slice (or it would swing back and forth)
+      const big=this.has(most)-this.has(least)>lab.f, it=top[0] || lab.items.find(t=>t.at===most && !t.piece===big) || lab.items.find(t=>t.at===most);
+      it.at=!top.length && lab.a%lab.f===1 && !lab.items.some(t=>t.piece) ? -1 : least;
       this.show(); this.check();
     }
   },
