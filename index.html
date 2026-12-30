@@ -853,6 +853,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 .labSeat svg { width:100%; height:100%; display:block; } .labSeat.want { background:#4c1d95; outline:3px dashed #fbbf24; outline-offset:-3px; }
 .labSeat.new svg { animation:labFly .4s cubic-bezier(.3,1.4,.5,1); } @keyframes labFly { from{transform:translateY(120px) scale(.4); opacity:0} }
 .labSeat b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:#fde047; }
+.labSeat.labItem b { inset:auto; left:50%; top:50%; font-size:16px; color:#3b1d6e; }
 #labExtra { left:0; right:0; bottom:6px; display:flex; justify-content:center; gap:4px; } #labExtra span { width:34px; height:34px; animation:shake .4s 2; } #labExtra svg { width:100%; height:100%; }
 /* planets */
 .labPlanet { width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:none; padding:0; color:#fff; font-size:22px; font-weight:900; text-shadow:0 1px 3px rgba(0,0,0,.6);
@@ -1246,7 +1247,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.25', APP_DATE='24 Dec 2026';
+const APP_VERSION='3.26', APP_DATE='30 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -4207,6 +4208,13 @@ function labMiss(btn){
   else labCountAll();
 }
 // count the things that are left, out loud, one at a time
+/* How many are there? Fair Share and Fill the Rocket start here (lab.count): the right number opens the real question. */
+function labFirst(btn,n,word,then){
+  if(n!==lab.a) return labMiss(btn);
+  btn.classList.add('right'); lab.busy=true; sDing(); labTell(`Yes! ${capFirst(plural(lab.a,word))}!`); $('labEq').textContent=lab.a;
+  labLater(2000,()=>{ labItems('.labItem b').forEach(b=>b.remove()); lab.n=0; lab.tries0=lab.tries; lab.count=false; lab.busy=false; $('labAns').innerHTML=''; then(); labSpeak(); });
+}
+const labCanCount=()=>labItems('.labItem').forEach(el=>el.addEventListener('click',()=>{ if(lab && lab.count && !lab.busy) labTouch(el); }));
 const labCountable=()=>labItems('.labItem:not(.eaten)');
 function labCountAll(){
   lab.busy=true; labItems('.labItem b').forEach(b=>b.remove()); lab.n=0;
@@ -4340,15 +4348,21 @@ const LABG={
     },
     make(){
       $('labStage').innerHTML=Array.from({length:lab.f},(_,i)=>`<div class="labFriend" style="left:${this.fx(i)}px" data-c="${LAB_FRIENDS[i]}"></div><div class="labPlateS" style="left:${this.fx(i)}px;width:${Math.min(98,$('labStage').clientWidth/lab.f-6)}px"></div><div class="labShareN" style="left:${this.fx(i)}px"></div>`).join('');
-      $('labAns').innerHTML=[2,3,4,5].map((n,i)=>`<button class="tile labWith ${n===lab.f?'on':''}" aria-label="Share with ${n} demons" onclick="labShareWith(${n})">${n}${impSVG(LAB_FRIENDS[i])}</button>`).join('');
       lab.items=[]; lab.turn=0; for(let i=0;i<lab.a;i++) this.add(-1,0);
-      this.show(); if(lab.a===1){ lab.step=1; this.cutter(); }
+      lab.count=true; this.show(); labCanCount(); labChoices(lab.a,1,lab.max+2);
+    },
+    // first she counts the cookies, then she shares them
+    picked(btn,n){
+      if(lab.count) labFirst(btn,n,'cookie',()=>{
+        $('labAns').innerHTML=[2,3,4,5].map((n,i)=>`<button class="tile labWith ${n===lab.f?'on':''}" aria-label="Share with ${n} demons" onclick="labShareWith(${n})">${n}${impSVG(LAB_FRIENDS[i])}</button>`).join('');
+        if(lab.a===1){ lab.step=1; this.cutter(); }
+      });
     },
     fx(i){ return $('labStage').clientWidth*(i+.5)/lab.f; },
     add(at,piece){
       const el=document.createElement('div'); el.className='labItem labShare'; el.innerHTML=piece?labSlice(piece,lab.f):COOKIE_SVG; $('labStage').appendChild(el);
       const it={el,at,piece}; lab.items.push(it);
-      labDrag(el,()=>lab && lab.kind==='share' && !lab.done && !lab.busy && lab.step!==1,(x,y,tap)=>{
+      labDrag(el,()=>lab && lab.kind==='share' && !lab.done && !lab.busy && !lab.count && lab.step!==1,(x,y,tap)=>{
         if(tap) it.at=it.at>=0 ? -1 : this.least();                    // tap one on a plate: it goes back; on top: to whoever has least
         else {
           const r=$('labStage').getBoundingClientRect();
@@ -4371,7 +4385,7 @@ const LABG={
         const n=this.has(i); labItems('.labShareN')[i].textContent=n?this.txt(n):'';
         const f=labItems('.labFriend')[i]; if(f._n!==!!n){ f._n=!!n; f.innerHTML=n?impSVG(f.dataset.c):sadImp(f.dataset.c); }
       }
-      if(!lab.done) $('labEq').textContent=lab.a;
+      if(!lab.done) $('labEq').textContent=lab.count?'':lab.a;
     },
     even(){ return this.ids().every(i=>this.has(i)===this.has(0)); },
     fair(n){
@@ -4423,9 +4437,10 @@ const LABG={
         for(let i=1;i<=lab.f;i++) this.add(-1,i); lab.step=2; lab.busy=false; this.show(); labSpeak();
       });
     },
-    ask:()=>lab.step===1 ? `${lab.a===1?'Only one cookie':'One left over'}! Cut it ${{2:'in half',3:'into thirds',4:'into quarters',5:'into fifths'}[lab.f]}!`
+    ask:()=>lab.count ? 'How many cookies do we have?' : lab.step===1 ? `${lab.a===1?'Only one cookie':'One left over'}! Cut it ${{2:'in half',3:'into thirds',4:'into quarters',5:'into fifths'}[lab.f]}!`
       : lab.step===2 ? `${{2:'Two halves',3:'Three thirds',4:'Four quarters',5:'Five fifths'}[lab.f]}! Now share them.` : 'Give everyone the same!',
     hint(){
+      if(lab.count) return labCountAll();
       if(lab.step===1){ for(let k=0;k<this.lines();k++) if(!lab.sliced.includes(k)){ this.slice(k); if(!lab.busy) this.rest(); return; } return; }
       const top=lab.items.filter(t=>t.at<0), least=this.least(), most=this.ids().reduce((m,i)=>this.has(i)>this.has(m)?i:m,0);
       labTell(top.length ? 'Give one to each friend, then go around again.' : 'Move one to the friend who has less.');
@@ -4439,12 +4454,16 @@ const LABG={
   bond:{
     pick(max,lo){ const t=rndInt(Math.max(3,lo),max), b=rndInt(1,Math.min(t-1,6)); return {t,a:t-b,b,ans:b}; },
     make(){
-      const seats=Array.from({length:lab.t},(_,i)=>`<div class="labSeat ${i<lab.a?'':'want'}">${i<lab.a?impSVG('#c084fc'):''}</div>`).join('');
+      const seats=Array.from({length:lab.t},(_,i)=>`<div class="labSeat ${i<lab.a?'labItem':'want'}">${i<lab.a?impSVG('#c084fc'):''}</div>`).join('');
       $('labStage').innerHTML=`<div id="labRocket"><div class="nose"></div><div class="body" style="grid-template-columns:repeat(${Math.min(5,lab.t)},42px)">${seats}</div><div class="fire"></div></div><div id="labExtra"></div>`;
-      labEq(lab.a,'+','<span class="q">?</span>',lab.t); $('labEq').lastElementChild.className='';
-      labChoices(lab.b,1,lab.max);
+      lab.count=true; labCanCount(); labChoices(lab.a,1,lab.max+2);
     },
+    // first she counts who is in, then how many more
     picked(btn,n){
+      if(lab.count) return labFirst(btn,n,'friend',()=>{
+        labEq(lab.a,'+','<span class="q">?</span>',lab.t); $('labEq').lastElementChild.className='';
+        labChoices(lab.b,1,lab.max);
+      });
       const want=labItems('.labSeat.want'), g=LABG.bond; lab.busy=true; want.forEach(s=>s.innerHTML='');
       for(let i=0;i<n;i++) labLater(i*300,()=>{
         if(i<want.length){ want[i].innerHTML=impSVG('#fb923c'); want[i].classList.add('new'); } else $('labExtra').insertAdjacentHTML('beforeend',`<span>${impSVG('#f87171')}</span>`);
@@ -4459,11 +4478,12 @@ const LABG={
         }
         lab.tries++; btn.classList.add('wrong'); sNo();
         labTell(n<lab.b ? 'Not full yet! We need more friends.' : 'Oh no, too many friends!');
-        labLater(2300,()=>{ btn.classList.remove('wrong'); want.forEach(s=>{ s.innerHTML=''; s.classList.remove('new'); }); $('labExtra').innerHTML=''; lab.busy=false; if(lab.tries>1) g.hint(); });
+        labLater(2300,()=>{ btn.classList.remove('wrong'); want.forEach(s=>{ s.innerHTML=''; s.classList.remove('new'); }); $('labExtra').innerHTML=''; lab.busy=false; if(lab.tries-lab.tries0>1) g.hint(); });
       });
     },
-    ask:()=>'How many more friends to fill the rocket?',
+    ask:()=>lab.count ? 'How many friends are in the rocket?' : 'How many more friends to fill the rocket?',
     hint(){
+      if(lab.count) return labCountAll();
       const want=labItems('.labSeat.want'); lab.busy=true; want.forEach(s=>s.innerHTML='');
       labTell('Count the empty seats!');
       want.forEach((s,i)=>labLater(1700+i*850,()=>{ s.innerHTML=`<b>${i+1}</b>`; sPop(); say(NUM_WORDS[i+1]); }));
