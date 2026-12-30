@@ -840,6 +840,15 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 #labCutter .big > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 #labCutter line { stroke:#fff; stroke-width:5; stroke-linecap:round; stroke-dasharray:9 11; } #labCutter line.cut { stroke:#4a2408; stroke-width:7; stroke-dasharray:none; }
 #labCutter .knife { position:absolute; width:27px; height:130px; margin:-130px 0 0 -13px; transform-origin:50% 100%; transform:rotate(24deg); pointer-events:none; } #labCutter .knife.bob { animation:labNudge 1.3s ease-in-out infinite; }
+/* a fraction written the way she will see it at school: one number over the other */
+.frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; font-size:.62em; line-height:1.02; margin-left:.12em; } .frac i { font-style:normal; padding:0 .16em; } .frac i:first-child { border-bottom:.1em solid currentColor; }
+#labEq .frac { margin-top:-5px; margin-bottom:-5px; } .labPc { display:inline-block; width:46px; height:46px; vertical-align:middle; } .labPc svg { width:64px; height:64px; margin:-9px; overflow:visible; }
+#labCutter .big { transition:left .5s, transform .5s; } #labCutter.lesson .big { left:31%; transform:scale(.84); } #labCutter .big > svg { transition:opacity .3s, transform .4s; }
+#labCutter .big b { position:absolute; width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%; background:#38bdf8; color:#0a0422; font-size:25px; display:flex; align-items:center; justify-content:center; animation:labIn .3s; }
+#labCutter.one .big b { display:none; } #labCutter.one .big > svg { opacity:.3; } #labCutter.one .big > svg:first-child { opacity:1; transform:translate(var(--ox),var(--oy)); filter:drop-shadow(0 0 5px #fde047) drop-shadow(0 0 5px #fde047); }
+#labCutter.lesson { background:rgba(26,11,61,.97); } #labBigFrac { position:absolute; left:79%; top:50%; transform:translate(-50%,-50%); display:none; flex-direction:column; align-items:center; font-size:84px; font-weight:900; line-height:1; } #labCutter.lesson #labBigFrac { display:flex; }
+#labBigFrac i { font-style:normal; min-height:1em; } #labBigFrac hr { width:80px; height:9px; margin:5px 0; border:0; border-radius:5px; background:#fff; } #labBigFrac .top { color:#fde047; visibility:hidden; } #labBigFrac .bot { color:#38bdf8; animation:labIn .4s; } #labCutter.one #labBigFrac .top { visibility:visible; animation:labIn .4s; }
+#labCutter.whole #labBigFrac { animation:labFracPop .7s 2; } @keyframes labFracPop { 50%{ transform:translate(-50%,-50%) scale(1.18); } }
 .labTrain .labItem.eaten { border:0; visibility:hidden; }
 /* rocket */
 #labRocket { left:50%; top:8px; transform:translateX(-50%); transition:transform 1.3s cubic-bezier(.6,-.2,.9,.4); display:flex; flex-direction:column; align-items:center; }
@@ -870,7 +879,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 .labCnt { top:206px; font-size:34px; font-weight:900; width:64px; text-align:center; } .labCnt.l { left:10%; } .labCnt.r { right:10%; }
 #labStage.level #labBeam { background:linear-gradient(#bbf7d0,#22c55e); }
 #labPlay.noAns #labAns { display:none; }
-@media (max-height:640px){ .labShareN { top:206px; } .labPlateS { height:66px; } .labCard svg { height:50px; } #scr-lab.inLab h2 { display:none; } #labStage { height:236px; } #labTalk { min-height:56px; } #labEq { font-size:36px; min-height:40px; } }
+@media (max-height:640px){ .labShareN { top:205px; font-size:22px; line-height:1; } .labPlateS { height:66px; } .labCard svg { height:50px; } #scr-lab.inLab h2 { display:none; } #labStage { height:236px; } #labTalk { min-height:56px; } #labEq { font-size:36px; min-height:40px; } }
 @media (prefers-reduced-motion: reduce){ .labNudge { animation:none; outline:3px solid #fde047; border-radius:12px; } }
 </style>
 </head>
@@ -1247,7 +1256,7 @@ h2 { font-size:21px; font-weight:900; letter-spacing:.2px; }
 addEventListener('contextmenu', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('selectstart', e=>{ if(!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 addEventListener('dragstart', e=>e.preventDefault());
-const APP_VERSION='3.26', APP_DATE='30 Dec 2026';
+const APP_VERSION='3.27', APP_DATE='30 Dec 2026';
 document.addEventListener('DOMContentLoaded', ()=>document.querySelectorAll('[data-ver]').forEach(el=>el.textContent=`Star Hunters v${APP_VERSION} · ${APP_DATE}`));
 
 'use strict';
@@ -4137,6 +4146,7 @@ function labSlice(piece,of,spread){
   const d=`M20 20 L${p(mid-turn/2)} A18.6 18.6 0 0 1 ${p(mid+turn/2)} Z`;
   return `<svg viewBox="0 0 40 40" class="slice"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g transform="translate(${-Math.cos(mid)*out} ${-Math.sin(mid)*out})"><g clip-path="url(#${id})">${COOKIE_SVG}</g><path d="${d}" fill="none" stroke="#a86a2a" stroke-width="1.6" stroke-linejoin="round"/></g></svg>`;
 }
+const labFrac=(t,b)=>`<span class="frac"><i>${t}</i><i>${b}</i></span>`;
 const LAB_COLS=['#a855f7','#fb923c'];
 const PLANET_COLS=['#f472b6','#38bdf8','#fb923c','#a78bfa','#34d399','#f87171'];
 const sadImp=c=>impSVG(c,'sad');
@@ -4248,6 +4258,7 @@ function labWin(text){
   if(clean){ st.miss=0; if(++st.run>=3 && st.lv<labTop()){ st.lv++; st.run=0; up=true; } }
   else { st.run=0; if(++st.miss>=2){ st.miss=0; if(st.lv>1) st.lv--; } }
   const t=text+(up?' Bigger numbers now!':'');
+  if(kind==='share') S.labFriends=lab.f===5?2:lab.f+1;     // halves, thirds, quarters, fifths, and around again
   labTell(t); addStars(up?3:1); addReadCredit(); save();
   labLater(up?5600:3800,()=>labNext(labMix ? LAB_KINDS[(LAB_KINDS.indexOf(kind)+1)%6] : kind));
 }
@@ -4339,11 +4350,11 @@ const LABG={
     },
     tell(){ labEq(lab.a,'−',lab.b,lab.ans,true); return sumTell({minus:true,a:lab.a,b:lab.b,ans:lab.ans}); }
   },
-  /* fair shares with 2, 3, 4 or 5 demons (her choice is kept). One cookie left over comes up big and she cuts it
+  /* fair shares with 2, 3, 4, then 5 demons, one more each round (or she picks). There is always one cookie left over: it comes up big and she cuts it
      along the dotted lines into halves, thirds, quarters or fifths. Amounts are counted in whole slices. */
   share:{
     pick(max){
-      const f=labFriends(), o={2:[[2,3,4],[3,4,6],[3,5,8]],3:[[1,3,4,6],[4,6,7],[6,7,9,10]],4:[[1,4,5],[4,5,8],[5,8,9]],5:[[1,5,6],[5,6,10],[6,10,11]]}[f][max===5?0:max===7?1:2];
+      const f=labFriends(), o={2:[[3],[3,5],[5,7]],3:[[1,4],[4,7],[7,10]],4:[[1,5],[5,9],[5,9]],5:[[1,6],[6],[6,11]]}[f][max===5?0:max===7?1:2];
       const a=o[rndInt(0,o.length-1)]; return {f,a,ans:Math.floor(a/f)};
     },
     make(){
@@ -4374,7 +4385,7 @@ const LABG={
     has(i){ return lab.items.reduce((n,t)=>n+(t.at===i?(t.piece?1:lab.f):0),0); },     // in slices: a whole cookie is one slice for each friend
     ids(){ return Array.from({length:lab.f},(_,i)=>i); },
     least(){ return this.ids().reduce((m,i)=>this.has(i)<this.has(m)?i:m,0); },
-    txt(n){ const w=Math.floor(n/lab.f); return (w||!n?w:'')+({2:['','½'],3:['','⅓','⅔'],4:['','¼','½','¾'],5:['','⅕','⅖','⅗','⅘']}[lab.f][n%lab.f]); },
+    txt(n){ const w=Math.floor(n/lab.f); return (w||!n?w:'')+(n%lab.f?labFrac(n%lab.f,lab.f):''); },
     show(){
       const W=$('labStage').clientWidth, cw=W/lab.f, top=lab.items.filter(t=>t.at<0);
       const put=(t,x,y,small)=>{ const z=t.piece?(small?(lab.f>=4?46:36):(lab.f>=4?68:58)):small?26:42; t.el.style.cssText=`left:${x}px;top:${y}px;--z:${z}px`; t.el.classList.toggle('small',small); };
@@ -4382,10 +4393,10 @@ const LABG={
       for(let i=0;i<lab.f;i++){
         const L=lab.items.filter(t=>t.at===i), per=cw<90?2:3, rows=Math.ceil(L.length/per), down=Math.min(28,54/Math.max(1,rows-1));
         L.forEach((t,k)=>{ const row=Math.floor(k/per), n=Math.min(per,L.length-row*per); put(t,this.fx(i)+(k%per-(n-1)/2)*29,162+row*down,true); });
-        const n=this.has(i); labItems('.labShareN')[i].textContent=n?this.txt(n):'';
+        const n=this.has(i); labItems('.labShareN')[i].innerHTML=n?this.txt(n):'';
         const f=labItems('.labFriend')[i]; if(f._n!==!!n){ f._n=!!n; f.innerHTML=n?impSVG(f.dataset.c):sadImp(f.dataset.c); }
       }
-      if(!lab.done) $('labEq').textContent=lab.count?'':lab.a;
+      if(!lab.done) $('labEq').innerHTML=lab.count?'':lab.step===2 ? `<span class="labPc">${labSlice(1,lab.f)}</span><span class="op">=</span>${labFrac(1,lab.f)}` : lab.a;
     },
     even(){ return this.ids().every(i=>this.has(i)===this.has(0)); },
     fair(n){
@@ -4396,7 +4407,7 @@ const LABG={
       const top=lab.items.filter(t=>t.at<0), turn=lab.chk=(lab.chk||0)+1, now=f=>labLater(700,()=>{ if(lab.chk===turn && !lab.done) f(); });
       if(!top.length && this.even()) return now(()=>{
         const n=this.has(0); lab.done=true; this.show();
-        $('labEq').innerHTML=`<span style="font-size:${n%lab.f===0?.8:{2:1,3:.8,4:.62,5:.54}[lab.f]}em">${lab.a}<span class="op">=</span>`+Array(lab.f).fill(`<span class="ok">${this.txt(n)}</span>`).join('<span class="op">+</span>')+'</span>';
+        $('labEq').innerHTML=`<span style="font-size:${n%lab.f===0?.8:(n<lab.f?{2:1,3:.9,4:.8,5:.72}:{2:1,3:.8,4:.62,5:.54})[lab.f]}em">${lab.a}<span class="op">=</span>`+Array(lab.f).fill(`<span class="ok">${this.txt(n)}</span>`).join('<span class="op">+</span>')+'</span>';
         labWin(this.fair(n));
       });
       if(!top.length) return now(()=>{ lab.tries++; sNo(); labTell('Is that fair? Someone has more!'); });
@@ -4432,12 +4443,32 @@ const LABG={
       if(lab.sliced.includes(k)) return; lab.sliced.push(k); sZap(); const d=$('labCutter'); d.querySelector(`[data-k="${k}"]`).classList.add('cut');
       if(lab.sliced.length<this.lines()) return;
       lab.busy=true; labLater(250,()=>{ sDing(); d.firstChild.innerHTML=Array.from({length:lab.f},(_,i)=>labSlice(i+1,lab.f,true)).join(''); });
-      labLater(1250,()=>{
-        d.remove(); const it=lab.items.find(t=>t.at<0 && !t.piece); it.el.remove(); lab.items.splice(lab.items.indexOf(it),1);
-        for(let i=1;i<=lab.f;i++) this.add(-1,i); lab.step=2; lab.busy=false; this.show(); labSpeak();
-      });
+      labLater(1250,()=>this.lesson(d));
     },
-    ask:()=>lab.count ? 'How many cookies do we have?' : lab.step===1 ? `${lab.a===1?'Only one cookie':'One left over'}! Cut it ${{2:'in half',3:'into thirds',4:'into quarters',5:'into fifths'}[lab.f]}!`
+    /* What the fraction means, on the cookie she just cut: count the parts (the number below), take one of them
+       (the number above), then its name. A tap goes on to the next bit. Blue = how many parts, yellow = her part. */
+    lesson(d){
+      const f=lab.f, big=d.firstChild, turn=2*Math.PI/f, mid=i=>-Math.PI/2-(i+.5)*turn; let at=0;
+      d.insertAdjacentHTML('beforeend',`<div id="labBigFrac"><i class="top">1</i><hr><i class="bot">${f}</i></div>`);
+      big.style.setProperty('--ox',Math.cos(mid(0))*14+'px'); big.style.setProperty('--oy',Math.sin(mid(0))*14+'px');
+      const to=k=>{
+        if(lab.lesson!==k-1) return; at=Date.now();
+        if(k===4) return this.pieces(d);
+        lab.lesson=k; labSpeak();
+        if(k===1){ d.classList.add('lesson'); for(let i=0;i<f;i++) labLater(500+i*380,()=>{ if(lab.lesson===1){ sPop(); big.insertAdjacentHTML('beforeend',`<b style="left:${100+Math.cos(mid(i))*58}px;top:${100+Math.sin(mid(i))*58}px">${i+1}</b>`); } }); }
+        if(k===2){ sDing(); d.classList.add('one'); }
+        if(k===3) d.classList.add('whole');
+        labLater([0,3800,2600,3900][k],()=>to(k+1));
+      };
+      lab.lesson=0; to(1); d.addEventListener('pointerdown',()=>{ if(Date.now()-at>700) to(lab.lesson+1); });
+    },
+    pieces(d){
+      lab.lesson=0; d.remove(); const it=lab.items.find(t=>t.at<0 && !t.piece); it.el.remove(); lab.items.splice(lab.items.indexOf(it),1);
+      for(let i=1;i<=lab.f;i++) this.add(-1,i); lab.step=2; lab.busy=false; this.show(); labSpeak();
+    },
+    ask:()=>lab.count ? 'How many cookies do we have?'
+      : lab.lesson ? [`${capFirst(NUM_WORDS[lab.f])} parts, all the same size!`,'This is one part.',`One out of ${NUM_WORDS[lab.f]} is ${{2:'one half',3:'one third',4:'one quarter',5:'one fifth'}[lab.f]}!`][lab.lesson-1]
+      : lab.step===1 ? `${lab.a===1?'Only one cookie':'One left over'}! Cut it ${{2:'in half',3:'into thirds',4:'into quarters',5:'into fifths'}[lab.f]}!`
       : lab.step===2 ? `${{2:'Two halves',3:'Three thirds',4:'Four quarters',5:'Five fifths'}[lab.f]}! Now share them.` : 'Give everyone the same!',
     hint(){
       if(lab.count) return labCountAll();
